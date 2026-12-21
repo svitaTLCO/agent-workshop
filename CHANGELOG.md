@@ -4,6 +4,11 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Changed
+
+- `eval/README.md` states that the 61/61 baseline is a fit to the suite, not
+  held-out evidence.
+
 ## [0.2.1] - 2026-12-21
 
 ### Fixed

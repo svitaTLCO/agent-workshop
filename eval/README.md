@@ -51,6 +51,10 @@ The standing defects of `baseline-001` were then addressed by rewording three mo
 9/9, controls 7/7. One verdict is non-unanimous (`scn-nm2`, 4/5, still correct). Cost rose from 860 to 941 material
 tokens per call (+9%) against `baseline-002`.
 
+Read 61/61 as a fit to this suite, not as held-out evidence: the four descriptions were reworded while looking at
+the same frozen prompts that score them, and some now sit close to the scenario wording. A claim about unseen
+requests needs new scenarios written after the wording is frozen, or a second model.
+
 ## Usage
 
     python3 eval/run.py run --id baseline-001 --lane azure --kind baseline        # full suite x R=5
