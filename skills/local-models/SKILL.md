@@ -15,7 +15,7 @@ Requires `env-detect` (`RAM_GB` + `MAC_KIND`/`MAC_CHIP` on macOS, `NPU`/`GPU` el
 | RAM | Start with | Agentic upgrade |
 |-----|------------|-----------------|
 | ≤16 GB | Phi-4 / Gemma 4 12B q4 | — |
-| 16–32 GB | Llama 3.1 8B / Gemma 4 12B-mlx | Qwen2.5-Coder-14B (24B tight) |
+| 16–32 GB | Llama 3.1 8B / Gemma 4 12B-mlx | Qwen2.5-Coder-14B (32B tight) |
 | 32–48 GB | Qwen3-Coder-30B-A3B (MoE) | 256K-ctx variant (best all-rounder); Devstral-24B (tool-calling) |
 | 64 GB+ | Qwen3-Coder-30B-A3B | Llama 3.3 70B q4; Qwen3-Coder 480B needs 250 GB+ — datacenter only |
 

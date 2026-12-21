@@ -43,7 +43,11 @@ if ($Profile) {
   }
   if ($nLevel -ne 1 -or $nPlatform -gt 1) { throw 'profile needs exactly one level and at most one platform: [airgapped+]<level>[+<platform>]' }
   $skills = @($levelSet) + @($platformSet)
-  if ($airgapped) { $skills = @($skills | Where-Object { $_ -ne 'mcp-essentials' -and $_ -ne 'local-models' }) + 'local-models' }
+  if ($airgapped) {
+    # profiles.md: drop mcp-essentials; force local-models where offered, i.e. when a platform is named.
+    $skills = @($skills | Where-Object { $_ -ne 'mcp-essentials' })
+    if ($nPlatform -eq 1 -and $skills -notcontains 'local-models') { $skills += 'local-models' }
+  }
 } elseif (-not $Skills) {
   $skills = $known
 } else {

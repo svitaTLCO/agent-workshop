@@ -99,6 +99,9 @@ expect_profile daily+linux "agent-onboard context-diet env-detect env-linux memo
 expect_profile power+windows-wsl "agent-onboard context-diet env-detect env-windows env-wsl mcp-essentials memory-system shell-rtk "
 expect_profile station+mac "agent-onboard context-diet env-detect env-macos local-models mcp-essentials memory-system shell-rtk "
 expect_profile airgapped+power+linux "agent-onboard context-diet env-detect env-linux local-models memory-system shell-rtk "
+expect_profile airgapped+power "agent-onboard context-diet env-detect memory-system shell-rtk "
+expect_profile airgapped+micro+mac "context-diet env-detect env-macos local-models "
+expect_profile airgapped+station "agent-onboard context-diet env-detect local-models memory-system shell-rtk "
 for bad in bogus linux daily+bogus micro+lean ""; do
   if HOME="$H" bash "$I" --agents claude --global --profile "$bad" >/dev/null 2>&1; then fail "invalid --profile accepted: '$bad'"; fi
 done

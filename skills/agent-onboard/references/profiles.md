@@ -39,6 +39,6 @@ Deterministic first-match over `detect-env.sh` output:
 
 ## airgapped modifier
 
-User-declared (no network probe exists). Keeps `shell-rtk` + `memory-system` (purely local), drops `mcp-essentials`, forces platform env + `local-models` where offered. Composes with every level; offline, `power ≡ daily`.
+User-declared (no network probe exists). Keeps `shell-rtk` + `memory-system` (purely local), drops `mcp-essentials`, forces platform env + `local-models` where offered. Composes with every level; offline, `power ≡ daily`. The installer's `--profile` reads "where offered" as "when a platform is named": `airgapped+power` adds nothing, `airgapped+power+linux` adds `local-models`.
 
 Examples: `daily+linux`, `power+windows-wsl` (both Windows skills), `airgapped+mac`.

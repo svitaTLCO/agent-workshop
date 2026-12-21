@@ -16,7 +16,8 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   outside `eval/runs`); `eval/spend.log` is tracked, as documented.
 - `detect-env.sh`: `CPU_CORES` on Linux, container detection beyond
   `/.dockerenv`, project MCP config looked up at the repository root.
-- `local-models`: corrected a model name (Llama 3.1 8B).
+- `local-models`: corrected two model names against the Ollama registry
+  (Llama 3.1 8B, Qwen2.5-Coder 32B).
 
 ### Added
 

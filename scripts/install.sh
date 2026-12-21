@@ -53,8 +53,10 @@ if [ -n "$PROFILE" ]; then
   fi
   SKILLS="$LEVEL_SET $PLATFORM_SET"
   if [ "$AIRGAPPED" = 1 ]; then
-    S=""; for s in $SKILLS; do if [ "$s" != mcp-essentials ] && [ "$s" != local-models ]; then S="$S $s"; fi; done
-    SKILLS="$S local-models"
+    # profiles.md: drop mcp-essentials; force local-models where offered, i.e. when a platform is named.
+    S=""; for s in $SKILLS; do if [ "$s" != mcp-essentials ]; then S="$S $s"; fi; done
+    SKILLS=$S
+    case " $SKILLS " in *" local-models "*) ;; *) if [ "$NPLATFORM" = 1 ]; then SKILLS="$SKILLS local-models"; fi;; esac
   fi
 fi
 if [ "$SKILLS" = all ]; then SKILLS=$KNOWN

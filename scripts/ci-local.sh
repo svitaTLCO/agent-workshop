@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Local release gate: runs every check of this repo on the developer's machine.
 # There is no hosted CI; run this before every push. Exits non-zero on the first failure.
-# Needs: bash, python3, node/npx, and docker (or native shellcheck + pwsh).
+# Needs: bash, python3 with PyYAML, node/npx, and docker (or native shellcheck + pwsh).
 # Run it from WSL to also exercise Windows PowerShell 5.1 on the host.
 set -euo pipefail
 cd "$(dirname "$0")/.."
