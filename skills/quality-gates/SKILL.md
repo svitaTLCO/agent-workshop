@@ -1,6 +1,6 @@
 ---
 name: quality-gates
-description: Apply definition of done and verification ladder to any coding task. Use when implementing, fixing, refactoring, or reviewing — or when output quality is in doubt.
+description: Apply the definition of done and verification ladder to finished or proposed work. Use when asked to verify, gate, or accept a change before it is pushed or merged, or when output quality is in doubt.
 license: Apache-2.0
 ---
 

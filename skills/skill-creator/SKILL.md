@@ -1,6 +1,6 @@
 ---
 name: skill-creator
-description: Create a new spec-compliant agent skill with template and lint. Use when adding a personal workflow trick, tool wrapper, or env module to this repo.
+description: Author a new spec-compliant agent skill end to end — scope it, write it, lint-check the draft, install-test it. Use when turning a personal workflow trick, tool wrapper, or env module into a skill for this repo, or when a drafted skill needs its lint check.
 license: Apache-2.0
 metadata:
   requires-repo: "true"

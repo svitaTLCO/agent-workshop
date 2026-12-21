@@ -25,7 +25,7 @@ Quality gate (all must pass before any Baseline/trial numbers are cited):
    `context-diet` (STABLE) on each available lane; `scn-nm7` verdict `quality-gates` (STABLE, MISS vs
    expected none — the documented pre-rewrite false-positive the drafts exist to remove).
 2. Recompute idempotency: `python3 eval/run.py score --id <run-id>` twice → byte-identical `summary.md`.
-3. Cap visibility: `python3 eval/run.py cap` — hard campaign abort at **1,500 azure / 100 galene calls**;
+3. Cap visibility: `python3 eval/run.py cap` — hard campaign abort at **2,500 azure / 100 galene calls** (azure raised from 1,500 on 2026-12-21);
    every call (smoke included) appends to the committed `spend.log` ledger; the runner refuses further
    calls at the cap.
 
@@ -43,8 +43,13 @@ as a review request.
 Fixed after the baseline by rewording the `repo-review` description, measured with two targeted trials:
 `trial-repo-review-desc-001` (an added exclusion clause alone: no effect, `scn-ctl4` still 5/5 `repo-review`) and
 `trial-repo-review-desc-002` ("Use only when the user asks for a review, audit, or assessment": `scn-ctl4` 5/5 none,
-the four `repo-review` records still 5/5). The second trial covers 7 records, not the full suite, so `baseline-002`
-still reflects the earlier wording.
+the four `repo-review` records still 5/5). 
+The standing defects of `baseline-001` were then addressed by rewording three more descriptions (`quality-gates`,
+`skill-creator`, `template-skill`), measured by `trial-standing-defects-001` and `-002`.
+
+`baseline-003` (same 61-record suite, final descriptions) is the current reference: positives 45/45, near-misses
+9/9, controls 7/7. One verdict is non-unanimous (`scn-nm2`, 4/5, still correct). Cost rose from 860 to 941 material
+tokens per call (+9%) against `baseline-002`.
 
 ## Usage
 

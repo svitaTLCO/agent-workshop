@@ -6,14 +6,17 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
 
 ### Fixed
 
-- `repo-review` no longer triggers on a plain question about one file: its
-  description now says to use it only for a review, audit, or assessment.
-  Measured by `eval/runs/trial-repo-review-desc-002`.
+- Skill selection: `repo-review` no longer triggers on a plain question about
+  one file, `quality-gates` no longer triggers on ordinary coding tasks, and
+  `template-skill` is no longer shadowed by `skill-creator`. Four descriptions
+  reworded; `eval/runs/baseline-003` scores 61/61 (was 55/61).
+- `skill-creator` frontmatter is valid YAML again.
 - `eval/run.py`: amending the suite no longer rewrites the summaries of
   earlier full-suite runs.
 
 ### Added
 
+- Azure eval call cap raised from 1,500 to 2,500.
 - Eval scenarios for `repo-review` (the suite grows from 56 to 61 records) and
   a new reference run, `baseline-002`.
 

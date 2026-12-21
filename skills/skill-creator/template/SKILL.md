@@ -1,6 +1,6 @@
 ---
 name: template-skill
-description: TEMPLATE — replace this line with the new skill's description: primary use case + trigger keywords first, then the "use when" phrasings, then a do-NOT clause naming the nearest sibling. 1–1024 chars, target ~300.
+description: TEMPLATE skeleton of a skill — the bare SKILL.md structure and required frontmatter lines. Use to scaffold from the template directory, inspect its required lines, or diff a skill against the skeleton. When copying, replace this line with use case + trigger keywords first, then the "use when" phrasings. 1–1024 chars, target ~300.
 license: Apache-2.0
 ---
 
