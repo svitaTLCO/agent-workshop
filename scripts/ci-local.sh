@@ -15,6 +15,15 @@ python3 scripts/validate-skills.py | tail -1
 python3 scripts/check-profiles.py
 python3 scripts/gen-catalog.py --check
 
+step "eval rescoring is deterministic"
+if python3 -c 'import yaml' 2>/dev/null; then
+  for d in eval/runs/*/; do python3 eval/run.py score --id "$(basename "$d")" >/dev/null; done
+  git diff --quiet -- eval/runs || { echo "FAIL: rescoring changed committed summaries" >&2; git diff --stat -- eval/runs >&2; exit 1; }
+  echo "rescored $(find eval/runs -name summary.md | wc -l) runs: no drift"
+else
+  echo "FAIL: PyYAML missing (pip install pyyaml)" >&2; exit 1
+fi
+
 step "internal identifiers"
 bash scripts/check-no-internal.sh
 

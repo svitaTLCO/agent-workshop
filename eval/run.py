@@ -310,6 +310,14 @@ def write_manifest(run_dir, m):
     (run_dir / "manifest.yaml").write_text(yaml.safe_dump(m, sort_keys=True, allow_unicode=True), encoding="utf-8")
 
 
+def run_dir_for(run_id):
+    """Resolve a run id to its directory; ids are plain names, never paths."""
+    import re
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", run_id):
+        die(f"invalid run id {run_id!r}: use letters, digits, '-' and '_' only")
+    return RUNS / run_id
+
+
 def cmd_run(a):
     lanes = ["azure", "galene"] if a.lane == "both" else [a.lane]
     r = a.r if a.r else (3 if a.kind == "smoke" else 5)
@@ -322,7 +330,7 @@ def cmd_run(a):
         if used + planned[ln] > cap:
             print(f"warn: lane {ln} planned {planned[ln]} would exceed cap {cap} "
                   f"(already {used}); per-call guard will hard-stop at {cap - used}")
-    run_dir = RUNS / a.id
+    run_dir = run_dir_for(a.id)
     ceil_per_call = int(len(catalog) * 0.28) + 150
     est_total = sum(planned.values()) * ceil_per_call
     used_now = {ln: spend_count(ln) for ln in lanes}
@@ -390,7 +398,9 @@ def cmd_run(a):
 
 
 def cmd_score(a):
-    run_dir = RUNS / a.id
+    run_dir = run_dir_for(a.id)
+    if not (run_dir / "manifest.yaml").is_file():
+        die(f"no such run: {a.id}")
     import yaml
     m = yaml.safe_load((run_dir / "manifest.yaml").read_text())
     write_summary(run_dir, m)

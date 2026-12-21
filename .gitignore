@@ -5,4 +5,5 @@ node_modules/
 __pycache__/
 *.pyc
 *.log
+!eval/spend.log
 .env

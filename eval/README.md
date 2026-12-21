@@ -7,7 +7,8 @@ One protocol, two rulers: identical canonical request (`temperature=0`, `respons
 `max_completion_tokens=256`) sent to the pinned Azure deployment `gpt-5.4` (lane `azure`) and the local
 galene lane `Galene/LLM` via `127.0.0.1:8787/v1` (lane `galene`). Catalog = frontmatter
 `name`+`description` bullets, live corpus (`skills/`) or post-rewrite corpus (`.scratch/skill-prompt-research/drafts/`),
-always 14 entries incl. `template-skill`. Selection domain: corpus names ∪ null; anything else is a
+every `skills/*/SKILL.md` plus `template-skill` (13 skills + template when the committed runs were
+recorded; `repo-review` was added later). Selection domain: corpus names ∪ null; anything else is a
 run-error row. Verdict = strict majority over repeats; UNSTABLE when not unanimous. Cost axes: raw
 `usage` plus **material tokens** = prompt − lane wrapper constant (`C0`: azure 77 / galene 123,
 empty-catalog measurements under the exact template, pinned in every manifest).
@@ -28,6 +29,11 @@ Quality gate (all must pass before any Baseline/trial numbers are cited):
    every call (smoke included) appends to the committed `spend.log` ledger; the runner refuses further
    calls at the cap.
 
+## Coverage gaps
+
+`repo-review` has no scenario in the frozen suite and postdates every committed run: its trigger
+behaviour is unmeasured. Adding scenarios invalidates comparability and needs a fresh Baseline.
+
 ## Usage
 
     python3 eval/run.py run --id baseline-001 --lane azure --kind baseline        # full suite x R=5
@@ -42,7 +48,8 @@ R defaults to 5 for baseline/trial, 3 for smoke. Rerunning a run-id overwrites i
 ## Storage
 
 `runs/<id>/{manifest.yaml, results.jsonl, summary.md}` — committed (reproducible, auditable).
-`runs/<id>/raw/` — gitignored API payloads. `spend.log` — committed call ledger (no secrets).
+`runs/<id>/raw/` — gitignored API payloads. `spend.log` — committed call ledger (no secrets). Run ids are
+plain names (`[A-Za-z0-9_-]`); `scripts/ci-local.sh` rescoring must leave `runs/` unchanged.
 Manifests pin model/deployment pins, date, template T verbatim, suite SHA, catalog SHA, R, caps, C0s.
 Secrets never live here: Azure creds in `~/.config/agent-workshop/eval-azure.env` (optional
 `AZURE_EVAL_PIN_LABEL` names the resource in manifests; default `azure-resource`), galene key in
