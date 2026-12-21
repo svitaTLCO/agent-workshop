@@ -4,6 +4,8 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-21
+
 ### Fixed
 
 - Skill selection: `repo-review` no longer triggers on a plain question about
