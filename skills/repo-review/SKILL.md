@@ -1,6 +1,6 @@
 ---
 name: repo-review
-description: Produce an evidence-backed, decision-ready review of a repository or PR. Use for codebase audits, architecture reviews, security/reliability assessments, and review reports; do NOT use for implementing a requested feature or a narrow bug fix.
+description: Produce an evidence-backed, decision-ready review of a repository or PR. Use only when the user asks for a review, audit, or assessment (codebase audits, architecture reviews, security/reliability assessments, review reports); do NOT use to implement a feature, fix a narrow bug, or explain what a file, script, or command does.
 license: Apache-2.0
 ---
 

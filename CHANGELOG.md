@@ -4,6 +4,14 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Fixed
+
+- `repo-review` no longer triggers on a plain question about one file: its
+  description now says to use it only for a review, audit, or assessment.
+  Measured by `eval/runs/trial-repo-review-desc-002`.
+- `eval/run.py`: amending the suite no longer rewrites the summaries of
+  earlier full-suite runs.
+
 ### Added
 
 - Eval scenarios for `repo-review` (the suite grows from 56 to 61 records) and

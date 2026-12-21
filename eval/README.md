@@ -38,7 +38,13 @@ The suite was amended on 2026-12-21: five records for `repo-review` (three posit
 `baseline-002` result: positives 42/45, near-misses 8/9, controls 5/7, all verdicts unanimous (5/5). The five
 misses of `baseline-001` are unchanged. One miss is new: `scn-ctl4` ("what does scripts/validate-skills.py check
 for?") now selects `repo-review` 5/5 — with `repo-review` in the catalog, a plain question about one file is read
-as a review request. Open defect in the `repo-review` description; not fixed in this run.
+as a review request.
+
+Fixed after the baseline by rewording the `repo-review` description, measured with two targeted trials:
+`trial-repo-review-desc-001` (an added exclusion clause alone: no effect, `scn-ctl4` still 5/5 `repo-review`) and
+`trial-repo-review-desc-002` ("Use only when the user asks for a review, audit, or assessment": `scn-ctl4` 5/5 none,
+the four `repo-review` records still 5/5). The second trial covers 7 records, not the full suite, so `baseline-002`
+still reflects the earlier wording.
 
 ## Usage
 
