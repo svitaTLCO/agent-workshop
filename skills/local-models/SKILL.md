@@ -8,7 +8,7 @@ license: Apache-2.0
 
 Token budget: this table only. Full model cards stay in the registry — never paste benchmarks into context.
 
-Requires `env-detect` (`RAM_GB` + `MAC_KIND`/`MAC_CHIP` on macOS, `NPU`/`GPU` elsewhere). Run the scan first; size by detected capability, not the assumed machine. On macOS see also `env-macos/references/capability-matrix.md`.
+Requires `env-detect` (`RAM_GB` + `MAC_KIND`/`MAC_CHIP` on macOS, `NPU`/`GPU` elsewhere). Run the scan first; size by detected capability, not the assumed machine. On macOS see also `env-macos/references/capability-matrix.md` (needs the `env-macos` skill installed beside this one).
 
 ## Apple Silicon / unified memory (also any Linux host with that much RAM)
 

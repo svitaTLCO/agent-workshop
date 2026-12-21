@@ -66,7 +66,7 @@ npx skills add svitaTLCO/agent-workshop --list
 npx skills add svitaTLCO/agent-workshop -g -y
 
 # Or pick specific skills + agents
-npx skills add svitaTLCO/agent-workshop -s agent-onboard -a opencode -a claude-code -g
+npx skills add svitaTLCO/agent-workshop -s agent-onboard -s env-detect -a opencode -a claude-code -g
 ```
 
 ### Option B — Pure Bash (no Node required)
@@ -86,7 +86,7 @@ powershell -File scripts/install.ps1                                     # globa
 powershell -File scripts/install.ps1 -Agents opencode,codex -Project      # per-agent picks, project-scoped (copy mode)
 ```
 
-Same adapter table as `install.sh`; not yet run on a Windows host — verify per `docs/compatibility.md`.
+Same adapter table as `install.sh`; not yet run on a Windows host — verify per [`skills/agent-onboard/references/compatibility.md`](skills/agent-onboard/references/compatibility.md).
 
 ### Then, inside any agent:
 
@@ -100,7 +100,7 @@ or simply: **“bootstrap”**, **“set up”**, **“what’s missing”**, **
 
 The core meta-skill (`agent-onboard`) runs a strict, repeatable loop:
 
-1. 🔍 **Audit** — Run `detect-env.sh` to fingerprint OS, arch, shell, WSL, container, RAM, tools
+1. 🔍 **Audit** — Run the `env-detect` probe (`detect-env.sh`) to fingerprint OS, arch, shell, WSL, container, RAM, tools
 2. 🧭 **Detect Agents** — Map discovered environments to supported agents and scopes
 3. ⚖️ **Diff Against Catalog** — Compare installed vs. missing modules, recommend by profile
 4. ❓ **Ask (max 5)** — Profile, modules, symlink/copy, local models, keys — nothing else
@@ -140,7 +140,7 @@ A profile is **level × platform** — pick a footprint, the detector picks your
 
 Platforms (`linux` / `mac` / `windows-native` / `windows-wsl`) add the matching env module; `windows-wsl` loads both Windows skills. Offline? The `airgapped` modifier composes with any level. The detector proposes level and platform deterministically; the `daily`↔`power` step is always an explicit question, because no probe can know MCP usage for certain.
 
-Full spec and mapping rules: [`docs/profiles.md`](docs/profiles.md) (canonical source).
+Full spec and mapping rules: [`skills/agent-onboard/references/profiles.md`](skills/agent-onboard/references/profiles.md) (canonical source).
 
 ## Module Catalog 🧰
 
@@ -195,10 +195,10 @@ agent-workshop/
 │   ├── quality-gates/
 │   ├── context-diet/
 │   └── …                   # env, shell, models, memory, MCP, creator, review
-├── templates/              # AGENTS.md base, CLAUDE.md shim, MEMORY.md
 ├── scripts/
 │   ├── check-profiles.py   # profile/doc consistency guard
-│   ├── detect-env.sh       # machine fingerprint
+│   ├── detect-env.sh       # wrapper for skills/env-detect/scripts/detect-env.sh
+│   ├── gen-catalog.py      # regenerates the onboarding catalog (--check in ci-local.sh)
 │   ├── install.sh          # bash installer (symlink or copy; refuses unmanaged targets)
 │   ├── install.ps1         # PowerShell installer (same adapter table + ownership contract)
 │   ├── test-install.sh     # installer regression gate
@@ -208,8 +208,8 @@ agent-workshop/
 │   ├── test-skill-discovery.sh  # consumer discovery gate (npx skills add ./ --list)
 │   └── validate-skills.py  # structural spec compliance linter
 ├── docs/
-│   ├── compatibility.md    # agent/path mapping
-│   ├── profiles.md         # preset definitions
+│   ├── compatibility.md    # pointer → skills/agent-onboard/references/
+│   ├── profiles.md         # pointer → skills/agent-onboard/references/
 │   ├── quality-token-contract.md
 │   └── skill-authoring-standard.md
 └── .claude-plugin/         # Claude plugin manifest

@@ -19,11 +19,11 @@ A skill's frontmatter (`name` + `description`): the always-loaded text that deci
 The skill body: what the agent reads after loading and follows to act.
 
 **Level**:
-A profile's footprint tier in `docs/profiles.md` (`micro`, `lean`, `daily`, `power`, `station`): strict superset chain, ascending context cost.
+A profile's footprint tier in `skills/agent-onboard/references/profiles.md` (`micro`, `lean`, `daily`, `power`, `station`): strict superset chain, ascending context cost.
 _Avoid_: edition
 
 **Profile**:
-A composition of level × platform (+ optional `airgapped` modifier) in `docs/profiles.md`. Advisory recommendation; tooling never enforces it.
+A composition of level × platform (+ optional `airgapped` modifier) in `skills/agent-onboard/references/profiles.md`. Advisory recommendation; tooling never enforces it.
 _Avoid_: preset (implies enforcement), flavor
 
 ## Measurement

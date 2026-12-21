@@ -5,13 +5,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 step(){ printf '\n== %s\n' "$1"; }
-SH_FILES="scripts/install.sh scripts/test-install.sh scripts/detect-env.sh scripts/test-skill-discovery.sh scripts/check-no-internal.sh scripts/ci-local.sh"
+SH_FILES="scripts/install.sh scripts/test-install.sh scripts/detect-env.sh skills/env-detect/scripts/detect-env.sh scripts/test-skill-discovery.sh scripts/check-no-internal.sh scripts/ci-local.sh"
 SHELLCHECK_IMAGE=koalaman/shellcheck:v0.10.0
 PWSH_IMAGE=mcr.microsoft.com/powershell:lts-alpine-3.20
 
 step "structure and profiles"
 python3 scripts/validate-skills.py | tail -1
 python3 scripts/check-profiles.py
+python3 scripts/gen-catalog.py --check
 
 step "internal identifiers"
 bash scripts/check-no-internal.sh

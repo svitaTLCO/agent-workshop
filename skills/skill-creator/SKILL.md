@@ -2,9 +2,13 @@
 name: skill-creator
 description: Create a new spec-compliant agent skill with template and lint. Use when adding a personal workflow trick, tool wrapper, or env module to this repo.
 license: Apache-2.0
+metadata:
+  requires-repo: "true"
 ---
 
 # Skill Creator
+
+Works inside a clone of the agent-workshop repo: the commands below run from its root.
 
 Scaffold: `npx skills init <name>` or copy `skills/skill-creator/template/SKILL.md`.
 

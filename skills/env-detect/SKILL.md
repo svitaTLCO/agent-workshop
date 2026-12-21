@@ -8,7 +8,7 @@ license: Apache-2.0
 
 Token budget: this file + one script run; nothing else loads.
 
-Run `bash scripts/detect-env.sh` from repo root. It prints `KEY=value` lines: `OS` (lowercase `linux`/`darwin`/`windows`; also emitted as `windows` under Git-Bash/MSYS), `ARCH`, `DISTRO`, `SHELL`, `IS_WSL`, `IS_CONTAINER`, `HAS_SYSTEMD`, `GPU` (`nvidia`/`amd`/`intel`/`apple`/`none`; `amd`/`intel` via `lspci` when `nvidia-smi` is absent), `NPU`, `RAM_GB`, `MAC_KIND` (apple-silicon/intel; empty off-Mac), `MAC_CHIP` (CPU brand string; empty off-Mac), `CPU_CORES`, plus `HAS_RTK/HAS_OLLAMA/HAS_DOCKER/HAS_GH/HAS_NODE/HAS_PYTHON`.
+Run `bash scripts/detect-env.sh` from this skill's directory. It prints `KEY=value` lines: `OS` (lowercase `linux`/`darwin`/`windows`; also emitted as `windows` under Git-Bash/MSYS), `ARCH`, `DISTRO`, `SHELL`, `IS_WSL`, `IS_CONTAINER`, `HAS_SYSTEMD`, `GPU` (`nvidia`/`amd`/`intel`/`apple`/`none`; `amd`/`intel` via `lspci` when `nvidia-smi` is absent), `NPU`, `RAM_GB`, `MAC_KIND` (apple-silicon/intel; empty off-Mac), `MAC_CHIP` (CPU brand string; empty off-Mac), `CPU_CORES`, plus `HAS_RTK/HAS_OLLAMA/HAS_DOCKER/HAS_GH/HAS_NODE/HAS_PYTHON`.
 
 Rules:
 

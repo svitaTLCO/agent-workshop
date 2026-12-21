@@ -2,7 +2,7 @@
 # Idempotent per-agent installer: symlink (default) or copy skills into agent discovery paths.
 # Usage: install.sh [--project|--global] [--copy] [--agents a[,b]] [--skills s[,t]|all]
 # Agents: opencode, claude-code (alias: claude), codex, pi, cursor, aider. Omit --agents to auto-detect.
-# Adapter table mirrored in docs/compatibility.md.
+# Adapter table mirrored in skills/agent-onboard/references/compatibility.md.
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ALL_AGENTS="opencode claude-code codex pi cursor aider"

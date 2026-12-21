@@ -15,7 +15,8 @@ Any change that grows context without measured quality gain is a regression.
 - Each skill states its token budget (what stays out of context by default) and its quality gate (how to verify it worked — never "should work").
 - Docs, templates, and scripts are held to the same invariant: minimal, executable, no filler lines; prefer references/scripts over prose; installer paths stay idempotent and verifiable.
 - Never commit secrets. Keys live in env files, never in repo.
-- Keep `README.md`, `templates/`, `scripts/`, `docs/quality-token-contract.md` consistent with any skill change.
+- Keep `README.md`, skill `templates/`, `scripts/`, `docs/quality-token-contract.md` consistent with any skill change.
+- A skill ships only its own directory: cite paths inside it, in a sibling skill (`../<skill>/…`), or declare `metadata.requires-repo` (enforced by `validate-skills.py`). After adding, removing or re-describing a skill run `python3 scripts/gen-catalog.py`.
 - Validate with `python3 scripts/validate-skills.py` before finishing (structural check only — not YAML); also run `python3 scripts/check-profiles.py` when touching profiles docs, onboard, env skills, or detect-env.sh. Installer/discovery changes are additionally gated by `bash scripts/test-install.sh`, `pwsh scripts/test-install.ps1`, and `bash scripts/test-skill-discovery.sh`. There is no hosted CI: `bash scripts/ci-local.sh` runs every gate and must pass before a push.
 - Skill authoring rules live in `docs/skill-authoring-standard.md` (description craft, body discipline, eval-gated promotion).
 

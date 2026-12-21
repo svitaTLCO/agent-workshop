@@ -32,4 +32,4 @@ Include only sections justified by the repo and request: stack/intent summary, b
 
 Before finalizing, check that evidence supports every severity, recommendations do not contradict ADRs or one another, and proposed verification is executable in the target environment.
 
-Quality gate: a review is complete only when every P0/P1 has evidence, an appropriate independent check or explicit limitation, a testable recommendation, and the final contradiction scan is recorded. Validate this skill with `python3 scripts/validate-skills.py` in the repository's approved runtime.
+Quality gate: a review is complete only when every P0/P1 has evidence, an appropriate independent check or explicit limitation, a testable recommendation, and the final contradiction scan is recorded.

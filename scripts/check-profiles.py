@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Consistency guard for docs/profiles.md vs README, agent-onboard, env skill descriptions, detect-env.sh. Stdlib only."""
+"""Consistency guard for the profiles spec (skills/agent-onboard/references/profiles.md) vs README, agent-onboard, env skill descriptions, detect-env.sh. Stdlib only."""
 import re
 import subprocess
 import sys
@@ -35,7 +35,7 @@ def mods(cell):
 
 
 def main():
-    profiles = (ROOT / "docs/profiles.md").read_text()
+    profiles = (ROOT / "skills/agent-onboard/references/profiles.md").read_text()
     readme = (ROOT / "README.md").read_text()
     onboard = (ROOT / "skills/agent-onboard/SKILL.md").read_text()
     win_fm = (ROOT / "skills/env-windows/SKILL.md").read_text().split("---")[1]
@@ -78,11 +78,11 @@ def main():
     for plat in PLATFORMS:
         check(f"`{plat}`" in rprof, f"README profiles section missing platform {plat}")
     check("`minimal`" not in rprof and "`mac-npu`" not in rprof, "README still carries legacy preset names")
-    check("canonical" in rprof, "README must mark docs/profiles.md canonical")
-    check("docs/profiles.md" in rprof, "README lost canonical pointer")
+    check("canonical" in rprof, "README must mark the profiles spec canonical")
+    check("skills/agent-onboard/references/profiles.md" in rprof, "README lost canonical pointer")
     check("explicit question" in rprof, "README lost the daily↔power explicit-question note")
 
-    check("docs/profiles.md" in onboard, "agent-onboard lost profiles pointer")
+    check("references/profiles.md" in onboard, "agent-onboard lost profiles pointer")
     check("HAS_MCP" in onboard, "agent-onboard lost HAS_MCP reference")
     check(re.search(r"MCP servers\?", onboard) is not None, "agent-onboard lost the explicit daily↔power question")
 
@@ -93,7 +93,7 @@ def main():
     check("windows-wsl platform" in win_fm, "env-windows frontmatter lost pairing clause")
     check("Pairs with env-windows" in wsl_fm, "env-wsl frontmatter lost pairing clause")
 
-    for f in ("README.md", "docs/profiles.md", "templates/AGENTS.md", "skills/agent-onboard/SKILL.md"):
+    for f in ("README.md", "skills/agent-onboard/references/profiles.md", "skills/agent-onboard/templates/AGENTS.md", "skills/agent-onboard/SKILL.md"):
         text = (ROOT / f).read_text()
         check("mac-npu" not in text, f"{f} still contains legacy token mac-npu")
 

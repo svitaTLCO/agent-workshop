@@ -52,6 +52,14 @@ HOME="$H" bash "$I" --agents claude --skills context-diet --global --copy >/dev/
 [ -f "$H/.claude/skills/context-diet/SKILL.md" ] || fail "managed dir not replaced on re-copy"
 if [ -e "$H/.claude/skills/context-diet/stale.txt" ]; then fail "stale file survived managed re-copy"; fi
 ok "copy mode replaces marked managed dirs"
+H="$T/h9"; mkdir -p "$H"
+HOME="$H" bash "$I" --agents claude --skills agent-onboard,env-detect --global --copy >/dev/null
+S="$H/.claude/skills/agent-onboard"
+for f in references/compatibility.md references/profiles.md references/catalog.md templates/AGENTS.md; do
+  [ -f "$S/$f" ] || fail "installed agent-onboard lacks $f"
+done
+(cd "$S" && bash ../env-detect/scripts/detect-env.sh | grep -q '^OS=') || fail "probe not runnable from installed agent-onboard"
+ok "installed agent-onboard is self-contained (references, templates, sibling probe)"
 OUT=$(bash "$ROOT/scripts/detect-env.sh")
 for f in HAS_OPENCODE HAS_CLAUDE_CODE HAS_CODEX HAS_PI HAS_CURSOR HAS_AIDER; do
   echo "$OUT" | grep -q "^$f=[01]" || fail "detect-env missing $f"
