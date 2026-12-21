@@ -2,6 +2,7 @@
 # Local release gate: runs every check of this repo on the developer's machine.
 # There is no hosted CI; run this before every push. Exits non-zero on the first failure.
 # Needs: bash, python3, node/npx, and docker (or native shellcheck + pwsh).
+# Run it from WSL to also exercise Windows PowerShell 5.1 on the host.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 step(){ printf '\n== %s\n' "$1"; }
@@ -42,6 +43,13 @@ elif command -v docker >/dev/null 2>&1; then
   docker run --rm -v "$PWD":/mnt:ro -w /mnt "$PWSH_IMAGE" pwsh -NoProfile -File scripts/test-install.ps1 | tail -1
 else
   echo "FAIL: need pwsh or docker" >&2; exit 1
+fi
+
+step "installer regression (Windows PowerShell 5.1 via WSL interop)"
+if command -v powershell.exe >/dev/null 2>&1 && command -v wslpath >/dev/null 2>&1; then
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$PWD/scripts/test-install.ps1")" | tr -d '\r' | tail -1
+else
+  echo "NOT VERIFIED: no Windows host reachable (run this gate from WSL to cover Windows PowerShell 5.1)"
 fi
 
 printf '\nci-local: all checks passed\n'
