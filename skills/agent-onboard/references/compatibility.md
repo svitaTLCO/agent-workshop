@@ -20,7 +20,7 @@ Unknown agent/skill names exit non-zero listing valid options. Quality gate: `ba
 Notes: Pi natively also reads `~/.pi/agent/skills/` (global) and `.pi/skills/` (project); Codex follows
 symlinked skill dirs and scans `$CWD/.agents/skills` up to the repo root. The installer targets the shared
 `.agents/skills` so one copy serves codex/pi/cursor/aider. Copy mode stamps `.agent-workshop-installed`
-inside each installed dir. A target is managed when it holds that marker or is a symlink ending in `skills/<name>`;
+inside each installed dir. A target is managed when it holds that marker or is a symlink to this clone's `skills/<name>` (a dangling link ending in `skills/<name>`, left by a moved clone, also counts);
 managed targets are replaced in either mode, anything else is refused (exit 2) before any target is touched.
 
 Root `AGENTS.md` is read by Codex/opencode/Pi; `CLAUDE.md` shim points to it — no duplicated config.

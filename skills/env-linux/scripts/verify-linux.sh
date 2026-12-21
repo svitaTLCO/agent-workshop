@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2015  # ok/warn/fail always return 0, so "test && ok || warn" is a true if/else here
 # Verify native-Linux agent prerequisites. Prints OK/WARN/FAIL; exits 1 on any FAIL.
 set -u
 fails=0

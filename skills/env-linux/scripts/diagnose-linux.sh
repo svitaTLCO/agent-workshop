@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2015  # ok/warn/fail always return 0, so "test && ok || warn" is a true if/else here
 # Live Linux triage for coding agents (complements verify-linux.sh prereqs). Prints OK/WARN/FAIL; exits 1 on any FAIL.
 set -u
 fails=0
@@ -74,7 +75,7 @@ else
 fi
 dfree_gb=$(df -Pk "$HOME" 2>/dev/null | awk 'NR==2{print int($4/1048576)}')
 [ "${dfree_gb:-0}" -ge 10 ] && ok "disk: ${dfree_gb}G free under \$HOME" || warn "disk: only ${dfree_gb:-?}G free — defer pulls/expansions"
-usb_nodes=$(ls /dev/ttyUSB* /dev/ttyACM* 2>/dev/null | wc -l)
+usb_nodes=0; for n in /dev/ttyUSB* /dev/ttyACM*; do if [ -e "$n" ]; then usb_nodes=$((usb_nodes+1)); fi; done
 [ "$usb_nodes" -gt 0 ] && ok "$usb_nodes USB serial device nodes present (stable naming via udev — devices-pitfalls.md)" \
   || ok "no USB serial nodes (expected with no IoT hardware attached)"
 [ -n "${DISPLAY:-}" ] && ok "display available ($DISPLAY)" || warn "headless (no DISPLAY) — use headless flags / xvfb-run only for GUI-bound one-offs"

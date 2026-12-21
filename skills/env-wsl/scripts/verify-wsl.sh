@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2015  # ok/warn/fail always return 0, so "test && ok || warn" is a true if/else here
 # Verify WSL2 interop health for coding agents. Prints OK/WARN/FAIL; exits 1 on any FAIL.
 set -u
 fails=0
@@ -15,7 +16,7 @@ command -v wslpath >/dev/null && ok "wslpath available" || fail "wslpath missing
 if command -v docker >/dev/null 2>&1; then
   docker ps >/dev/null 2>&1 && ok "docker answers from WSL" || fail "docker unreachable from WSL (Docker Desktop WSL2 backend enabled?)"
 else warn "docker not installed"; fi
-wslcfg=$(ls /mnt/c/Users/*/.wslconfig 2>/dev/null | head -1)
+wslcfg=""; for c in /mnt/c/Users/*/.wslconfig; do if [ -f "$c" ]; then wslcfg=$c; break; fi; done
 [ -n "$wslcfg" ] && ok ".wslconfig on Windows side ($wslcfg)" || warn "no C:\\Users\\*\\.wslconfig found (host defaults apply — it lives on the Windows side, not ~)"
 if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi >/dev/null 2>&1; then
   ok "nvidia-smi answers (GPU passthrough working)"

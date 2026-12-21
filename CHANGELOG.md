@@ -10,6 +10,9 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   or link the installer did not create is refused (exit 2) before anything
   changes; switching mode works in both directions; skill names are validated;
   `install.ps1` accepts comma-separated lists.
+- A symlink into another tool's `skills/<name>` directory is no longer
+  treated as ours; only links to this clone, or dangling ones left by a moved
+  clone, are replaced.
 - Skills installed on their own are self-contained: `agent-onboard` ships its
   references and templates, and the environment probe lives in `env-detect`.
 - `eval/run.py` validates run ids (a path-like id could delete a directory

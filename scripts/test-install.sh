@@ -72,7 +72,14 @@ ln -s "$T/foreign/context-diet" "$H/.claude/skills/context-diet"
 rc=0; HOME="$H" bash "$I" --agents claude --skills context-diet --global >/dev/null 2>&1 || rc=$?
 [ "$rc" = 2 ] || fail "foreign symlink replaced (exit $rc, want 2)"
 [ "$(readlink "$H/.claude/skills/context-diet")" = "$T/foreign/context-diet" ] || fail "foreign symlink was modified"
-ok "foreign symlinks are refused (exit 2)"
+H="$T/h12b"; mkdir -p "$H/.claude/skills" "$T/other/skills/context-diet"
+ln -s "$T/other/skills/context-diet" "$H/.claude/skills/context-diet"
+rc=0; HOME="$H" bash "$I" --agents claude --skills context-diet --global >/dev/null 2>&1 || rc=$?
+[ "$rc" = 2 ] || fail "link into another tool's skills/ dir replaced (exit $rc, want 2)"
+ln -s "$T/gone/skills/quality-gates" "$H/.claude/skills/quality-gates"
+HOME="$H" bash "$I" --agents claude --skills quality-gates --global >/dev/null 2>&1 || fail "dangling link from a moved clone not repaired"
+[ "$(readlink "$H/.claude/skills/quality-gates")" = "$ROOT/skills/quality-gates" ] || fail "dangling link not repointed"
+ok "foreign symlinks are refused (exit 2); a dangling link from a moved clone is repaired"
 H="$T/h13"; mkdir -p "$H"
 for bad in ../docs "a/b" ""; do
   if HOME="$H" bash "$I" --agents claude --skills "$bad" --global >/dev/null 2>&1; then fail "invalid --skills value accepted: '$bad'"; fi

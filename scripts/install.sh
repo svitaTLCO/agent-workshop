@@ -4,8 +4,8 @@
 # Profile: [airgapped+]<level>[+<platform>], e.g. daily+linux; sets come from scripts/profiles.tsv,
 # generated from skills/agent-onboard/references/profiles.md.
 # Agents: opencode, claude-code (alias: claude), codex, pi, cursor, aider. Omit --agents to auto-detect.
-# Ownership: a target is ours when it is a symlink ending in skills/<name> or a directory holding the
-# marker file. Anything else is refused (exit 2) before any target is touched.
+# Ownership: a target is ours when it is a symlink to this clone's skills/<name> (or a dangling link
+# ending in skills/<name>, left by a moved clone) or a directory holding the marker file. Anything else is refused (exit 2) before any target is touched.
 # Adapter table mirrored in skills/agent-onboard/references/compatibility.md.
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -77,7 +77,12 @@ BASES=$(for a in $AGENTS; do base_for "$a"; done | sort -u)
 # state <path> <skill> -> absent | ours | foreign
 state(){
   if [ -L "$1" ]; then
-    case "$(readlink "$1")" in */skills/"$2") echo ours;; *) echo foreign;; esac
+    # Ours: a link to this clone, or a dangling link left by a clone that has moved.
+    case "$(readlink "$1")" in
+      "$ROOT/skills/$2") echo ours;;
+      */skills/"$2") if [ -e "$1" ]; then echo foreign; else echo ours; fi;;
+      *) echo foreign;;
+    esac
   elif [ -d "$1" ] && [ -e "$1/$M" ]; then echo ours
   elif [ -e "$1" ]; then echo foreign
   else echo absent; fi
