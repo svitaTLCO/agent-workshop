@@ -98,6 +98,13 @@ init my agent
 
 or simply: **“bootstrap”**, **“set up”**, **“what’s missing”**, **“refresh my skills”**.
 
+### Option C — Claude Code plugin
+
+```bash
+claude plugin marketplace add svitaTLCO/agent-workshop
+claude plugin install agent-workshop@agent-workshop
+```
+
 ## How It Works 🧭
 
 The core meta-skill (`agent-onboard`) runs a strict, repeatable loop:

@@ -28,6 +28,8 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   documented profile, `[airgapped+]<level>[+<platform>]`.
 - `install.sh --uninstall` / `install.ps1 -Uninstall`.
 - `memory-system`: wiring for OpenCode, Claude Code, Codex, Pi, Aider, Cursor.
+- `.claude-plugin/marketplace.json`: the repo can be added as a Claude Code
+  plugin marketplace (it had a plugin manifest but no marketplace file).
 - `scripts/ci-local.sh`: the full gate, run locally (no hosted CI).
 
 ### Changed

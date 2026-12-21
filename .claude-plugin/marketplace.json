@@ -1,0 +1,13 @@
+{
+  "name": "agent-workshop",
+  "description": "Onboard any coding agent to your machine and workflow.",
+  "owner": {
+    "name": "svitaTLCO"
+  },
+  "plugins": [
+    {
+      "name": "agent-workshop",
+      "source": "./"
+    }
+  ]
+}
