@@ -26,7 +26,7 @@ Blocker: **no model is invokable.** ~30 probes all returned 404 `DeploymentNotFo
 - auth tried: `api-key:` header and `Authorization: Bearer`
 - api-versions: 2024-12-01-preview, 2025-03-01-preview, 2024-06-01
 - 25+ diverse GA catalog ids
-- `AZURE_OPENAI_COMPANION_PREVIEW_DEPLOYMENT` in source-project .env is set but EMPTY; live model targets live in postgres `<redacted>`, unreachable locally.
+- `AZURE_OPENAI_COMPANION_PREVIEW_DEPLOYMENT` in source-project .env is set but EMPTY.
 
 Call recipe (ready to run once ANY model resolves), harness-friendly, secrets stay in shell vars:
 ```bash
