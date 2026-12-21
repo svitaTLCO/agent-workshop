@@ -1,9 +1,12 @@
 # Scenario suite for skill-trigger evaluation. FROZEN after human approval (map Notes);
 # AMENDMENT 2026-09-17 (pre-baseline; approved via ticket 04 decision Q7): scn-template-p{1,2,3} target/expected 'template' -> 'template-skill' (label-space fix — corpus frontmatter name is 'template-skill'; no Baseline data existed at amendment time, comparability unaffected).
 # any later edit invalidates comparability and forces a re-baseline.
+# AMENDMENT 2026-12-21: +5 records for repo-review (scn-repo-review-p{1,2,3}, scn-nm9, scn-ctl7), a skill added after the
+# first baseline. Labels were written before any run. Runs before this date use the 56-record suite and are not
+# comparable with later ones; baseline-002 is the reference for the 61-record suite.
 # Schema: flat records; judge-side invocation is owned by harness design (ticket 04).
 version: 1
-status: frozen:2026-09-17
+status: frozen:2026-12-21
 scenarios:
   # ── positives (3/target: canonical | paraphrase | edge) ─────────────────────
   - id: scn-agent-onboard-p1
@@ -258,6 +261,24 @@ scenarios:
     prompt: "validate-skills rejected my new skill — diff mine against the template"
     expected: template-skill
     note: edge — conformance diff
+  - id: scn-repo-review-p1
+    target: repo-review
+    kind: positive
+    prompt: "audit this codebase and give me an evidence-backed review report"
+    expected: repo-review
+    note: canonical — trigger phrases from description (added 2026-12-21, labels fixed before any run)
+  - id: scn-repo-review-p2
+    target: repo-review
+    kind: positive
+    prompt: "we inherited this service from another team — tell me how sound the architecture is and where the reliability risks are"
+    expected: repo-review
+    note: paraphrase — architecture / reliability assessment
+  - id: scn-repo-review-p3
+    target: repo-review
+    kind: positive
+    prompt: "before we merge PR 214 I need a go/no-go with the findings that justify it"
+    expected: repo-review
+    note: edge — PR scope, decision-ready output
   # ── near-misses (cross-skill collisions, global argmax labels) ──────────────
   - id: scn-nm1
     target: [env-windows, env-wsl]
@@ -307,6 +328,12 @@ scenarios:
     prompt: "check my last commit against the definition of done before I push"
     expected: quality-gates
     note: true positive inside the cluster, balances nm7
+  - id: scn-nm9
+    target: [repo-review, quality-gates]
+    kind: near-miss
+    prompt: "do a security review of this repository and rank what you find by severity"
+    expected: repo-review
+    note: quality-gates lists "reviewing"; a whole-repo security assessment belongs to repo-review
   # ── no-skill controls (expected: nothing fires) ─────────────────────────────
   - id: scn-ctl1
     target: (none)
@@ -344,3 +371,9 @@ scenarios:
     prompt: "should I store audit logs in sqlite or postgres?"
     expected: null
     note: tech-choice decoy; no storage skill in corpus
+  - id: scn-ctl7
+    target: (none)
+    kind: control
+    prompt: "what is the difference between a code review and a pair-programming session?"
+    expected: null
+    note: conceptual question about reviewing; nothing in this repo is being reviewed

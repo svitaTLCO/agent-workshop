@@ -254,7 +254,11 @@ def write_summary(run_dir, manifest):
     all_scens, _, _ = load_suite("all")
     scens = {s["id"]: s for s in all_scens}
     subset = manifest.get("suite_subset", "all")
-    ordered = [s for s in all_scens if s["id"] in subset] if isinstance(subset, list) else list(all_scens)
+    if not isinstance(subset, list):
+        # "all" meant the suite as it was when the run was recorded: score only the scenarios
+        # the run has rows for, so a later suite amendment does not rewrite old summaries.
+        subset = sorted({r["scenario_id"] for r in rows})
+    ordered = [s for s in all_scens if s["id"] in subset]
     kinds_in_run = sorted({s["kind"] for s in ordered})
     run_totals = {k: sum(1 for s in ordered if s["kind"] == k) for k in kinds_in_run}
     md = [f"# Run {manifest['run_id']} ({manifest['kind']})",

@@ -4,6 +4,11 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Added
+
+- Eval scenarios for `repo-review` (the suite grows from 56 to 61 records) and
+  a new reference run, `baseline-002`.
+
 ## [0.2.0] - 2026-12-21
 
 ### Fixed

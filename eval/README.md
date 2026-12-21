@@ -29,10 +29,16 @@ Quality gate (all must pass before any Baseline/trial numbers are cited):
    every call (smoke included) appends to the committed `spend.log` ledger; the runner refuses further
    calls at the cap.
 
-## Coverage gaps
+## Suite history
 
-`repo-review` has no scenario in the frozen suite and postdates every committed run: its trigger
-behaviour is unmeasured. Adding scenarios invalidates comparability and needs a fresh Baseline.
+The suite was amended on 2026-12-21: five records for `repo-review` (three positives, one near-miss against
+`quality-gates`, one control), with labels fixed before any run. `baseline-002` is the reference for the
+61-record suite; `baseline-001` and every earlier run use the 56-record suite and are not comparable with it.
+
+`baseline-002` result: positives 42/45, near-misses 8/9, controls 5/7, all verdicts unanimous (5/5). The five
+misses of `baseline-001` are unchanged. One miss is new: `scn-ctl4` ("what does scripts/validate-skills.py check
+for?") now selects `repo-review` 5/5 — with `repo-review` in the catalog, a plain question about one file is read
+as a review request. Open defect in the `repo-review` description; not fixed in this run.
 
 ## Usage
 
