@@ -4,6 +4,8 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Fixed
 
 - Installers: one ownership rule for symlink and copy mode. A skill directory
