@@ -13,14 +13,15 @@ the `env-detect` probe (`detect-env.sh`) implements the same presence probes (`H
 | cursor | `~/.agents/skills/` | `.agents/skills/` | `AGENTS.md` | `cursor` binary or `~/.cursor` |
 | aider / generic | `~/.agents/skills/` | `.agents/skills/` | `AGENTS.md` | `aider` binary or `~/.aider.conf.yml` |
 
-Selection: `install.sh --agents a[,b] --skills s[,t] --project|--global [--copy]`;
+Selection: `install.sh --agents a[,b] --skills s[,t] --project|--global [--copy] [--uninstall]`;
 omitting `--agents` auto-detects via the presence signals, falling back to all agents.
 Unknown agent/skill names exit non-zero listing valid options. Quality gate: `bash scripts/test-install.sh`.
 
 Notes: Pi natively also reads `~/.pi/agent/skills/` (global) and `.pi/skills/` (project); Codex follows
 symlinked skill dirs and scans `$CWD/.agents/skills` up to the repo root. The installer targets the shared
 `.agents/skills` so one copy serves codex/pi/cursor/aider. Copy mode stamps `.agent-workshop-installed`
-inside each installed dir; re-copying a managed dir is silent, replacing an unmanaged one is refused (exit 2).
+inside each installed dir. A target is managed when it holds that marker or is a symlink ending in `skills/<name>`;
+managed targets are replaced in either mode, anything else is refused (exit 2) before any target is touched.
 
 Root `AGENTS.md` is read by Codex/opencode/Pi; `CLAUDE.md` shim points to it — no duplicated config.
 OS routing: `env-detect` → `env-wsl` (IS_WSL=1) / `env-macos` (darwin) / `env-linux` / `env-windows`.

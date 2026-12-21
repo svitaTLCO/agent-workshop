@@ -1,10 +1,14 @@
 #Requires -Version 5.1
 # Per-agent installer, copy mode only (symlinks need dev mode/admin). Idempotent; refuses unmanaged targets (exit 2).
-# Usage: powershell -ExecutionPolicy Bypass -File scripts/install.ps1 [-Agents a[,b]] [-Skills s[,t]] [-Project]
+# Usage: powershell -ExecutionPolicy Bypass -File scripts/install.ps1 [-Agents a[,b]] [-Skills s[,t]] [-Project] [-Uninstall]
+# A target is ours when it holds the marker file; anything else is refused (exit 2) before any target is touched.
 # Agents: opencode, claude-code (alias: claude), codex, pi, cursor, aider. Omit -Agents to auto-detect.
 # Adapter table mirrored in skills/agent-onboard/references/compatibility.md. Quality gate: scripts/test-install.ps1 (run by scripts/ci-local.sh).
-param([string[]]$Agents = @(), [string[]]$Skills = @(), [switch]$Project)
+param([string[]]$Agents = @(), [string[]]$Skills = @(), [switch]$Project, [switch]$Uninstall)
 $ErrorActionPreference = 'Stop'
+# With -File a list like a,b arrives as one string: split it here.
+$Agents = @($Agents | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
+$Skills = @($Skills | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 $root = Split-Path $PSScriptRoot -Parent
 $skillroot = Join-Path $root 'skills'
 $all = @('opencode','claude-code','codex','pi','cursor','aider')
@@ -45,19 +49,33 @@ $found = @(foreach ($a in $agents) { Get-SkillBase $a }) | Sort-Object -Unique
 $bases = @($found)
 $marker = '.agent-workshop-installed'
 $n = 0
+function Test-Ours($dst) { Test-Path -LiteralPath (Join-Path $dst $marker) -PathType Leaf }
+if ($Uninstall) {
+  foreach ($base in $bases) {
+    foreach ($s in $skills) {
+      $dst = Join-Path $base $s
+      if (-not (Test-Path -LiteralPath $dst)) { continue }
+      if (Test-Ours $dst) { Remove-Item -LiteralPath $dst -Recurse -Force; $n++; Write-Output "removed $dst" }
+      else { Write-Output "kept unmanaged $dst" }
+    }
+  }
+  Write-Output "uninstalled $n skill(s) from $($bases.Count) path(s) for agents: $($agents -join ', ')"
+  exit 0
+}
+foreach ($base in $bases) {
+  foreach ($s in $skills) {
+    $dst = Join-Path $base $s
+    if ((Test-Path -LiteralPath $dst) -and -not (Test-Ours $dst)) {
+      & { $ErrorActionPreference = 'Continue'; Write-Error "refusing to replace unmanaged $dst; move it aside or remove it explicitly first" }
+      exit 2
+    }
+  }
+}
 foreach ($base in $bases) {
   New-Item -ItemType Directory -Force -Path $base | Out-Null
   foreach ($s in $skills) {
     $dst = Join-Path $base $s
-    $exists = Test-Path -LiteralPath $dst
-    $markerPath = Join-Path $dst $marker
-
-    if ($exists -and -not (Test-Path -LiteralPath $markerPath -PathType Leaf)) {
-      & { $ErrorActionPreference = 'Continue'; Write-Error "refusing to replace unmanaged $dst; move it aside or remove it explicitly first" }
-      exit 2
-    }
-
-    if ($exists) {
+    if (Test-Path -LiteralPath $dst) {
       Remove-Item -LiteralPath $dst -Recurse -Force
     }
 

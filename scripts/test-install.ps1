@@ -56,6 +56,30 @@ try {
   if ($rcB -eq 0) { Fail 'case3: invalid skill accepted' }
   if ((TreeCount $p3) -ne $before) { Fail 'case3: invalid skill created output' }
   Write-Output 'ok: invalid agent/skill rejected (non-zero, no output)'
+
+  $p4 = New-Scratch 'c4-lists'
+  $rc = Invoke-Installer @('-Agents','opencode,codex','-Skills','context-diet,quality-gates','-Project') $p4
+  if ($rc -ne 0) { Fail "case4: comma-separated lists rejected (exit $rc)" }
+  foreach ($d in '.opencode/skills/context-diet','.opencode/skills/quality-gates','.agents/skills/context-diet','.agents/skills/quality-gates') {
+    if (-not (Test-Path -LiteralPath (Join-Path $p4 (Join-Path $d 'SKILL.md')))) { Fail "case4: $d not installed" }
+  }
+  Write-Output 'ok: comma-separated -Agents/-Skills work through -File'
+
+  $p5 = New-Scratch 'c5-preflight'
+  $t5 = Join-Path $p5 '.opencode/skills/quality-gates'
+  New-Item -ItemType Directory -Path $t5 | Out-Null
+  Set-Content -LiteralPath (Join-Path $t5 'user.txt') -Value 'keep'
+  $rc = Invoke-Installer @('-Agents','opencode','-Skills','context-diet,quality-gates','-Project') $p5
+  if ($rc -ne 2) { Fail "case5: expected refusal exit 2, got $rc" }
+  if (Test-Path -LiteralPath (Join-Path $p5 '.opencode/skills/context-diet')) { Fail 'case5: refusal left a partial install behind' }
+  Write-Output 'ok: refusal happens before any target is touched'
+
+  $rc = Invoke-Installer @('-Agents','opencode,codex','-Project','-Uninstall') $p4
+  if ($rc -ne 0) { Fail "case6: uninstall exit $rc" }
+  if (Test-Path -LiteralPath (Join-Path $p4 '.opencode/skills/context-diet')) { Fail 'case6: managed skill survived uninstall' }
+  $rc = Invoke-Installer @('-Agents','opencode','-Project','-Uninstall') $p5
+  if (-not (Test-Path -LiteralPath (Join-Path $t5 'user.txt'))) { Fail 'case6: uninstall removed unmanaged content' }
+  Write-Output 'ok: uninstall removes only marked copies'
 }
 finally {
   Remove-Item -LiteralPath $script:tempRoot -Recurse -Force -ErrorAction SilentlyContinue

@@ -52,6 +52,43 @@ HOME="$H" bash "$I" --agents claude --skills context-diet --global --copy >/dev/
 [ -f "$H/.claude/skills/context-diet/SKILL.md" ] || fail "managed dir not replaced on re-copy"
 if [ -e "$H/.claude/skills/context-diet/stale.txt" ]; then fail "stale file survived managed re-copy"; fi
 ok "copy mode replaces marked managed dirs"
+H="$T/h10"; mkdir -p "$H/.claude/skills/context-diet"
+echo kept > "$H/.claude/skills/context-diet/user.txt"
+rc=0; HOME="$H" bash "$I" --agents claude --skills quality-gates,context-diet --global >/dev/null 2>"$T/e10" || rc=$?
+[ "$rc" = 2 ] || fail "symlink mode accepted unmanaged dir (exit $rc, want 2)"
+[ -f "$H/.claude/skills/context-diet/user.txt" ] || fail "symlink mode deleted unmanaged content"
+if [ -e "$H/.claude/skills/context-diet/context-diet" ]; then fail "symlink mode nested a link inside an unmanaged dir"; fi
+if [ -e "$H/.claude/skills/quality-gates" ]; then fail "refusal left a partial install behind"; fi
+ok "symlink mode refuses unmanaged dirs before touching anything (exit 2)"
+H="$T/h11"; mkdir -p "$H"
+HOME="$H" bash "$I" --agents claude --skills context-diet --global --copy >/dev/null
+HOME="$H" bash "$I" --agents claude --skills context-diet --global >/dev/null
+[ -L "$H/.claude/skills/context-diet" ] || fail "copy -> symlink did not replace the managed copy with a link"
+HOME="$H" bash "$I" --agents claude --skills context-diet --global --copy >/dev/null || fail "symlink -> copy refused its own link"
+if [ -L "$H/.claude/skills/context-diet" ] || [ ! -f "$H/.claude/skills/context-diet/.agent-workshop-installed" ]; then fail "symlink -> copy did not produce a marked copy"; fi
+ok "mode switches replace our own link or marked copy, both directions"
+H="$T/h12"; mkdir -p "$H/.claude/skills" "$T/foreign/context-diet"
+ln -s "$T/foreign/context-diet" "$H/.claude/skills/context-diet"
+rc=0; HOME="$H" bash "$I" --agents claude --skills context-diet --global >/dev/null 2>&1 || rc=$?
+[ "$rc" = 2 ] || fail "foreign symlink replaced (exit $rc, want 2)"
+[ "$(readlink "$H/.claude/skills/context-diet")" = "$T/foreign/context-diet" ] || fail "foreign symlink was modified"
+ok "foreign symlinks are refused (exit 2)"
+H="$T/h13"; mkdir -p "$H"
+for bad in ../docs "a/b" ""; do
+  if HOME="$H" bash "$I" --agents claude --skills "$bad" --global >/dev/null 2>&1; then fail "invalid --skills value accepted: '$bad'"; fi
+done
+if [ -e "$H/.claude/docs" ]; then fail "path traversal escaped the skills dir"; fi
+rc=0; HOME="$H" bash "$I" --agents >/dev/null 2>"$T/e13" || rc=$?
+if [ "$rc" = 0 ] || ! grep -q "needs a value" "$T/e13"; then fail "--agents without value lacks a clear error"; fi
+ok "invalid or missing option values are rejected with a clear error"
+H="$T/h14"; mkdir -p "$H/.claude/skills/mine"; echo kept > "$H/.claude/skills/mine/SKILL.md"
+HOME="$H" bash "$I" --agents claude --skills context-diet --global >/dev/null
+HOME="$H" bash "$I" --agents claude --skills quality-gates --global --copy >/dev/null
+mkdir -p "$H/.claude/skills/shell-rtk"; echo kept > "$H/.claude/skills/shell-rtk/SKILL.md"
+HOME="$H" bash "$I" --agents claude --global --uninstall >/dev/null 2>&1 || fail "uninstall exited non-zero"
+if [ -e "$H/.claude/skills/context-diet" ] || [ -e "$H/.claude/skills/quality-gates" ]; then fail "uninstall left managed skills behind"; fi
+if [ ! -f "$H/.claude/skills/mine/SKILL.md" ] || [ ! -f "$H/.claude/skills/shell-rtk/SKILL.md" ]; then fail "uninstall removed unmanaged content"; fi
+ok "uninstall removes only our links and marked copies"
 H="$T/h9"; mkdir -p "$H"
 HOME="$H" bash "$I" --agents claude --skills agent-onboard,env-detect --global --copy >/dev/null
 S="$H/.claude/skills/agent-onboard"

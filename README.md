@@ -77,6 +77,7 @@ cd agent-workshop
 ./scripts/install.sh                                  # global; auto-detects agents present on this machine
 ./scripts/install.sh --agents opencode,claude-code --skills context-diet   # per-agent + per-skill picks (validated)
 ./scripts/install.sh --project --copy                 # project-scoped (./.opencode, ./.claude, ./.agents next to cwd), copied not symlinked
+./scripts/install.sh --uninstall                      # removes only what this installer placed (its links and marked copies)
 ```
 
 ### Windows
@@ -178,7 +179,7 @@ See [`docs/quality-token-contract.md`](docs/quality-token-contract.md) for the f
 
 - 🔒 **Never prints or commits secrets** — key presence checks only, values stay in env files
 - 📦 **Official package sources only** — `brew`, `apt`, `winget`, `npm -g`; no curl-pipe
-- 🔁 **Idempotent, data-safe installer** — safe to re-run, no drift; copy mode refuses to overwrite unmanaged skill dirs (exit 2)
+- 🔁 **Idempotent, data-safe installer** — safe to re-run, no drift; both modes refuse to touch skill dirs or links they did not create (exit 2, checked before any change), and `--uninstall` removes only their own
 - ✅ **Spec validation** — `python3 scripts/validate-skills.py` enforces naming, description, body limits, and per-skill token-budget/quality-gate declarations (structural check only, not YAML)
 - 🔍 **Consumer discovery gate** — `scripts/test-skill-discovery.sh` executes the real installer CLI (`npx skills add ./ --list`) and fails on YAML parse errors or undiscovered skills
 
