@@ -88,7 +88,7 @@ powershell -File scripts/install.ps1                                     # globa
 powershell -File scripts/install.ps1 -Agents opencode,codex -Project      # per-agent picks, project-scoped (copy mode)
 ```
 
-Same adapter table as `install.sh`; not yet run on a Windows host — verify per [`skills/agent-onboard/references/compatibility.md`](skills/agent-onboard/references/compatibility.md).
+Same adapter table as `install.sh`; tested on Windows PowerShell 5.1 by `scripts/ci-local.sh` when it runs from WSL — details in [`skills/agent-onboard/references/compatibility.md`](skills/agent-onboard/references/compatibility.md).
 
 ### Then, inside any agent:
 

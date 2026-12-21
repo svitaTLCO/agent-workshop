@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate Agent Skills spec compliance for skills/*/SKILL.md."""
 import re, sys
+import yaml
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 name_re = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
@@ -14,14 +15,18 @@ for f in skills:
     text = f.read_text(encoding='utf-8')
     if not text.startswith('---'):
         errors.append(f'{name}: missing frontmatter'); continue
-    fm = text.split('---', 2)[1]
-    m_name = re.search(r'^name:\s*(.+)$', fm, re.M)
-    m_desc = re.search(r'^description:\s*(.+)$', fm, re.M | re.S)
-    if not m_name or m_name.group(1).strip() != name:
+    try:
+        meta = yaml.safe_load(text.split('---', 2)[1])
+    except yaml.YAMLError as exc:
+        errors.append(f'{name}: frontmatter is not valid YAML ({exc.__class__.__name__})'); continue
+    if not isinstance(meta, dict):
+        errors.append(f'{name}: frontmatter must be a YAML mapping'); continue
+    desc = meta.get('description')
+    if meta.get('name') != name:
         errors.append(f'{name}: name must equal dirname')
     elif not name_re.match(name) or not (1 <= len(name) <= 64):
         errors.append(f'{name}: bad name format/length')
-    if not m_desc or not (1 <= len(m_desc.group(1).strip()) <= 1024):
+    if not isinstance(desc, str) or not (1 <= len(desc.strip()) <= 1024):
         errors.append(f'{name}: description must be 1-1024 chars')
     body = text.split('---', 2)[2]
     if len(body.strip().splitlines()) > 500:
@@ -33,7 +38,7 @@ for f in skills:
     # Self-containment: an installed skill ships only its own directory, so every
     # path it cites must resolve there, in a sibling skill, or (when the skill
     # declares `requires-repo: true`) in a clone of this repo.
-    needs_repo = re.search(r'^\s*requires-repo:\s*["\']?true', fm, re.M) is not None
+    needs_repo = str((meta.get('metadata') or {}).get('requires-repo', '')).lower() == 'true'
     for span in re.findall(r'`([^`\n]+)`', body):
         for tok in span.split():
             tok = tok[2:] if tok.startswith('./') else tok

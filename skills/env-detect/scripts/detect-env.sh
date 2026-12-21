@@ -6,7 +6,9 @@ case "$raw_os" in Darwin) os=darwin ;; Linux) os=linux ;; MINGW*|MSYS*|CYGWIN*) 
 arch=$(uname -m 2>/dev/null || echo unknown)
 [ "$os" = "darwin" ] && [ "$(sysctl -n sysctl.proc_translated 2>/dev/null)" = "1" ] && arch=arm64
 is_wsl=0; grep -qi microsoft /proc/version 2>/dev/null && is_wsl=1
-is_container=0; [ -f /.dockerenv ] && is_container=1
+is_container=0
+if [ -f /.dockerenv ] || [ -f /run/.containerenv ] || [ -n "${container:-}" ] || [ -n "${KUBERNETES_SERVICE_HOST:-}" ]; then is_container=1
+elif grep -qE '(docker|kubepods|containerd|lxc|podman)' /proc/1/cgroup 2>/dev/null; then is_container=1; fi
 shell_now="${SHELL:-unknown}"
 ram_gb="unknown"
 if [ -f /proc/meminfo ]; then ram_gb=$(( $(awk '/MemTotal/{print $2}' /proc/meminfo) / 1024 / 1024 ))
@@ -30,6 +32,7 @@ else
 fi
 npu=0; [ "$os" = "darwin" ] && [ "$arch" = "arm64" ] && npu=1
 mac_kind=""; mac_chip=""; cpu_cores=""
+if [ "$os" = "linux" ]; then cpu_cores=$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || echo unknown); fi
 if [ "$os" = "darwin" ]; then
   cpu_cores=$(sysctl -n hw.physicalcpu 2>/dev/null || echo unknown)
   chip=$(sysctl -n machdep.cpu.brand_string 2>/dev/null || true)
@@ -44,7 +47,9 @@ echo "HAS_SYSTEMD=$has_systemd"; echo "GPU=$gpu"; echo "NPU=$npu"
 echo "HAS_RTK=$(has rtk)"; echo "HAS_OLLAMA=$(has ollama)"; echo "HAS_DOCKER=$(has docker)"
 echo "HAS_GH=$(has gh)"; echo "HAS_NODE=$(has node)"; echo "HAS_PYTHON=$(has python3)"
 mcp=0
-for f in "$HOME/.config/opencode/opencode.json" "$HOME/.config/opencode/opencode.jsonc" "$HOME/.claude/settings.json" "$HOME/.claude.json" "$HOME/.cursor/mcp.json" ".mcp.json" ".cursor/mcp.json" "opencode.json" "opencode.jsonc"; do
+# Project-level config is looked up at the repository root, so the answer does not depend on the subdirectory.
+proj=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+for f in "$HOME/.config/opencode/opencode.json" "$HOME/.config/opencode/opencode.jsonc" "$HOME/.claude/settings.json" "$HOME/.claude.json" "$HOME/.cursor/mcp.json" "$proj/.mcp.json" "$proj/.cursor/mcp.json" "$proj/opencode.json" "$proj/opencode.jsonc"; do
   if [ -f "$f" ]; then
     c=$(tr -d '\n\r' <"$f")
     printf '%s' "$c" | grep -qE '"(mcpServers|mcp)"[[:space:]]*:[[:space:]]*\{[[:space:]]*"[^"]+"[[:space:]]*:' && { mcp=1; break; }

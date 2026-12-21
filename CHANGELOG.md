@@ -1,0 +1,36 @@
+# Changelog
+
+Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
+
+## [Unreleased]
+
+### Fixed
+
+- Installers: one ownership rule for symlink and copy mode. A skill directory
+  or link the installer did not create is refused (exit 2) before anything
+  changes; switching mode works in both directions; skill names are validated;
+  `install.ps1` accepts comma-separated lists.
+- Skills installed on their own are self-contained: `agent-onboard` ships its
+  references and templates, and the environment probe lives in `env-detect`.
+- `eval/run.py` validates run ids (a path-like id could delete a directory
+  outside `eval/runs`); `eval/spend.log` is tracked, as documented.
+- `detect-env.sh`: `CPU_CORES` on Linux, container detection beyond
+  `/.dockerenv`, project MCP config looked up at the repository root.
+- `local-models`: corrected a model name (Llama 3.1 8B).
+
+### Added
+
+- `install.sh --profile` / `install.ps1 -Profile`: install the skill set of a
+  documented profile, `[airgapped+]<level>[+<platform>]`.
+- `install.sh --uninstall` / `install.ps1 -Uninstall`.
+- `memory-system`: wiring for OpenCode, Claude Code, Codex, Pi, Aider, Cursor.
+- `scripts/ci-local.sh`: the full gate, run locally (no hosted CI).
+
+### Changed
+
+- `templates/CLAUDE.md` is now the one-line import `@AGENTS.md`.
+- `validate-skills.py` parses frontmatter as YAML (needs PyYAML).
+
+## [0.1.0]
+
+Initial public version.

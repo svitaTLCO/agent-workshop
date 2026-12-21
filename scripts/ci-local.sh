@@ -6,7 +6,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 step(){ printf '\n== %s\n' "$1"; }
-SH_FILES="scripts/install.sh scripts/test-install.sh scripts/detect-env.sh skills/env-detect/scripts/detect-env.sh scripts/test-skill-discovery.sh scripts/check-no-internal.sh scripts/ci-local.sh"
+SH_FILES="$(echo scripts/*.sh skills/env-detect/scripts/*.sh)"
+# Diagnostic scripts shipped inside skills: checked from warning level up (their
+# `test && echo || echo` reporting idiom trips the style-only SC2015 note).
+SH_SKILL_FILES=""
+for f in skills/*/scripts/*.sh; do case "$f" in skills/env-detect/*) ;; *) SH_SKILL_FILES="$SH_SKILL_FILES $f";; esac; done
 SHELLCHECK_IMAGE=koalaman/shellcheck:v0.10.0
 PWSH_IMAGE=mcr.microsoft.com/powershell:lts-alpine-3.20
 
@@ -37,9 +41,13 @@ step "shellcheck"
 if command -v shellcheck >/dev/null 2>&1; then
   # shellcheck disable=SC2086
   shellcheck $SH_FILES
+  # shellcheck disable=SC2086
+  shellcheck -S warning $SH_SKILL_FILES
 elif command -v docker >/dev/null 2>&1; then
   # shellcheck disable=SC2086
   docker run --rm -v "$PWD":/mnt:ro -w /mnt "$SHELLCHECK_IMAGE" $SH_FILES
+  # shellcheck disable=SC2086
+  docker run --rm -v "$PWD":/mnt:ro -w /mnt "$SHELLCHECK_IMAGE" -S warning $SH_SKILL_FILES
 else
   echo "FAIL: need shellcheck or docker" >&2; exit 1
 fi

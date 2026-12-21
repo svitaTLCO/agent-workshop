@@ -18,7 +18,7 @@ done
 OUT="/tmp/.test-skill-discovery.$$"
 trap 'rm -f "$OUT"' EXIT
 rc=0
-npx --yes skills add ./ --list >"$OUT" 2>&1 || rc=$?
+npx --yes skills@1.12.1 add ./ --list >"$OUT" 2>&1 || rc=$?
 [ "$rc" = 0 ] || { cat "$OUT" >&2; fail "consumer exit $rc (want 0)"; }
 node -e '
 const fs = require("fs");
