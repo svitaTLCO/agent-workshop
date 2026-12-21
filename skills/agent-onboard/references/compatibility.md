@@ -24,7 +24,8 @@ symlinked skill dirs and scans `$CWD/.agents/skills` up to the repo root. The in
 clone's `skills/<name>` (a dangling link ending in `skills/<name>`, left by a moved clone, also counts) or a copy
 recorded in that manifest. Managed targets are replaced in either mode; a copy edited by hand is reported as
 `DRIFTED` (exit 2) and kept unless `--force`; anything else is refused (exit 2) before any target is touched.
-Copies made by the 0.2 installer (marker file `.agent-workshop-installed`) are taken over when unmodified.
+Copies made by the 0.2 installer (marker file `.agent-workshop-installed`) are taken over when they equal the
+current skill; one that differs, edited or simply outdated, is reported as `DRIFTED` until `--force`.
 
 Root `AGENTS.md` is read by Codex/opencode/Pi; `CLAUDE.md` shim points to it — no duplicated config.
 OS routing: `env-detect` → `env-wsl` (IS_WSL=1) / `env-macos` (darwin) / `env-linux` / `env-windows`.
