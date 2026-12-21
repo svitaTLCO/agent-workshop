@@ -110,13 +110,14 @@ def main():
         lines.append("platform\t%s\t%s" % (re.search(r"`([^`]+)`", c[0]).group(1), " ".join(sorted(mods(c[1])))))
     air = section(profiles, "## airgapped modifier")
     check("drops `mcp-essentials`" in air and "`local-models`" in air, "airgapped rule no longer matches the installers (drop mcp-essentials, add local-models)")
+    # The rule above, as data for the installer: drop mcp-essentials, add local-models when a platform is named.
+    lines.append("modifier\tairgapped\t-mcp-essentials +local-models@platform")
     expected = "\n".join(lines) + "\n"
     data = ROOT / "scripts/profiles.tsv"
     if "--write" in sys.argv:
         data.write_text(expected)
     check(data.is_file() and data.read_text() == expected, "scripts/profiles.tsv is stale: run scripts/check-profiles.py --write")
-    for inst in ("scripts/install.sh", "scripts/install.ps1"):
-        check("profiles.tsv" in (ROOT / inst).read_text(), f"{inst} does not read scripts/profiles.tsv")
+    check("profiles=scripts/profiles.tsv" in (ROOT / "installer.conf").read_text(), "installer.conf does not point at scripts/profiles.tsv")
 
     if ERRORS:
         print("\n".join("FAIL: " + e for e in ERRORS))

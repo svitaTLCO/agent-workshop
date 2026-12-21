@@ -72,14 +72,19 @@ npx skills add svitaTLCO/agent-workshop -s agent-onboard -s env-detect -a openco
 ### Option B — Pure Bash (no Node required)
 
 ```bash
-git clone https://github.com/svitaTLCO/agent-workshop.git
+git clone --recurse-submodules https://github.com/svitaTLCO/agent-workshop.git
 cd agent-workshop
 ./scripts/install.sh                                  # global; auto-detects agents present on this machine
 ./scripts/install.sh --agents opencode,claude-code --skills context-diet   # per-agent + per-skill picks (validated)
 ./scripts/install.sh --project --copy                 # project-scoped (./.opencode, ./.claude, ./.agents next to cwd), copied not symlinked
 ./scripts/install.sh --profile daily+linux             # exactly the skills of a profile: [airgapped+]<level>[+<platform>]
-./scripts/install.sh --uninstall                      # removes only what this installer placed (its links and marked copies)
+./scripts/install.sh doctor                           # OK / MISSING / DRIFTED / FOREIGN for every target
+./scripts/install.sh uninstall                        # removes only what this installer placed (its links and tracked copies)
 ```
+
+The installer is the shared [skills-installer](https://github.com/svitaTLCO/skills-installer), included as a git
+submodule in `tools/installer` and configured by `installer.conf`. A clone made without `--recurse-submodules`
+fetches it on the first run. A copy you edited by hand is reported as `DRIFTED` and kept; `--force` overwrites it.
 
 ### Windows
 
@@ -88,7 +93,7 @@ powershell -File scripts/install.ps1                                     # globa
 powershell -File scripts/install.ps1 -Agents opencode,codex -Project      # per-agent picks, project-scoped (copy mode)
 ```
 
-Same adapter table as `install.sh`; tested on Windows PowerShell 5.1 by `scripts/ci-local.sh` when it runs from WSL — details in [`skills/agent-onboard/references/compatibility.md`](skills/agent-onboard/references/compatibility.md).
+Same adapter table and ownership rules as `install.sh`; tested on Windows PowerShell 5.1 by `scripts/ci-local.sh` when it runs from WSL — details in [`skills/agent-onboard/references/compatibility.md`](skills/agent-onboard/references/compatibility.md).
 
 ### Then, inside any agent:
 
@@ -208,8 +213,8 @@ agent-workshop/
 │   ├── check-profiles.py   # profile/doc consistency guard
 │   ├── detect-env.sh       # wrapper for skills/env-detect/scripts/detect-env.sh
 │   ├── gen-catalog.py      # regenerates the onboarding catalog (--check in ci-local.sh)
-│   ├── install.sh          # bash installer (symlink or copy; refuses unmanaged targets)
-│   ├── install.ps1         # PowerShell installer (same adapter table + ownership contract)
+│   ├── install.sh          # bash installer: wrapper around tools/installer
+│   ├── install.ps1         # PowerShell installer: wrapper around tools/installer
 │   ├── test-install.sh     # installer regression gate
 │   ├── test-install.ps1    # PowerShell installer regression gate
 │   ├── ci-local.sh         # local release gate: runs every check (no hosted CI)

@@ -4,10 +4,29 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
 ### Changed
 
+- `scripts/install.sh` and `scripts/install.ps1` are now thin wrappers around
+  the shared [skills-installer](https://github.com/svitaTLCO/skills-installer)
+  (v1.0.0 plus one Windows fix), a git submodule in `tools/installer`
+  configured by `installer.conf`.
+  Clone with `--recurse-submodules`; a plain clone fetches it on first run.
+- Copies are tracked by a hash manifest (`.agent-workshop-manifest.tsv` next
+  to the installed skills) instead of a marker file inside each copy.
+  **Behavior change:** a copy edited by hand is no longer overwritten on
+  re-install; it is reported as `DRIFTED` (exit 2) and kept until `--force`.
+  Existing links and unmodified copies of the 0.2 installer are taken over.
+- The `airgapped` rule is a `modifier` row in `scripts/profiles.tsv`,
+  generated from the profiles spec, no longer code in the installers.
 - `eval/README.md` states that the 61/61 baseline is a fit to the suite, not
   held-out evidence.
+
+### Added
+
+- `install.sh doctor`, `uninstall` as a subcommand, `--force`, `--dry-run`,
+  `--symlink`; the same on PowerShell (`doctor`, `-Force`, `-DryRun`).
 
 ## [0.2.1] - 2026-12-21
 

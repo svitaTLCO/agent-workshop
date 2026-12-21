@@ -10,6 +10,10 @@ SH_FILES="$(echo scripts/*.sh skills/*/scripts/*.sh)"
 SHELLCHECK_IMAGE=koalaman/shellcheck:v0.10.0
 PWSH_IMAGE=mcr.microsoft.com/powershell:lts-alpine-3.20
 
+if [ ! -f tools/installer/install.sh ]; then
+  echo "FAIL: installer submodule missing (git submodule update --init)" >&2; exit 1
+fi
+
 step "structure and profiles"
 python3 scripts/validate-skills.py | tail -1
 python3 scripts/check-profiles.py

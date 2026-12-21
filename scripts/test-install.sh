@@ -47,11 +47,25 @@ grep -q "refusing to replace unmanaged" "$T/e7" || fail "unmanaged refusal messa
 ok "copy mode refuses unmanaged dirs (exit 2, content preserved)"
 H="$T/h8"; mkdir -p "$H"
 HOME="$H" bash "$I" --agents claude --skills context-diet --global --copy >/dev/null
-echo stale > "$H/.claude/skills/context-diet/stale.txt"
-HOME="$H" bash "$I" --agents claude --skills context-diet --global --copy >/dev/null
-[ -f "$H/.claude/skills/context-diet/SKILL.md" ] || fail "managed dir not replaced on re-copy"
-if [ -e "$H/.claude/skills/context-diet/stale.txt" ]; then fail "stale file survived managed re-copy"; fi
-ok "copy mode replaces marked managed dirs"
+HOME="$H" bash "$I" --agents claude --skills context-diet --global --copy >/dev/null || fail "re-copy of an intact copy refused"
+echo edited > "$H/.claude/skills/context-diet/local.txt"
+rc=0; HOME="$H" bash "$I" --agents claude --skills context-diet --global --copy >"$T/o8" 2>&1 || rc=$?
+if [ "$rc" != 2 ] || ! grep -q DRIFTED "$T/o8"; then fail "locally modified copy not reported as DRIFTED with exit 2 (exit $rc)"; fi
+[ -f "$H/.claude/skills/context-diet/local.txt" ] || fail "local change overwritten without --force"
+rc=0; HOME="$H" bash "$I" doctor --agents claude --skills context-diet --global >/dev/null 2>&1 || rc=$?
+[ "$rc" = 1 ] || fail "doctor did not flag the modified copy (exit $rc)"
+HOME="$H" bash "$I" --agents claude --skills context-diet --global --copy --force >/dev/null || fail "--force refused"
+if [ -e "$H/.claude/skills/context-diet/local.txt" ] || [ ! -f "$H/.claude/skills/context-diet/SKILL.md" ]; then fail "--force did not restore the copy"; fi
+ok "copy mode: intact copies are refreshed, modified ones kept (exit 2) until --force"
+H="$T/h8b"; mkdir -p "$H/.claude/skills"
+cp -r "$ROOT/skills/context-diet" "$H/.claude/skills/context-diet"; touch "$H/.claude/skills/context-diet/.agent-workshop-installed"
+cp -r "$ROOT/skills/quality-gates" "$H/.claude/skills/quality-gates"; touch "$H/.claude/skills/quality-gates/.agent-workshop-installed"
+echo edited >> "$H/.claude/skills/quality-gates/SKILL.md"
+rc=0; HOME="$H" bash "$I" --agents claude --skills context-diet,quality-gates --global --copy >/dev/null 2>&1 || rc=$?
+[ "$rc" = 2 ] || fail "upgrade from marker-based copies: exit $rc, want 2 (one modified)"
+if [ -e "$H/.claude/skills/context-diet/.agent-workshop-installed" ]; then fail "intact copy of the 0.2 installer not taken over"; fi
+grep -q edited "$H/.claude/skills/quality-gates/SKILL.md" || fail "modified copy of the 0.2 installer overwritten"
+ok "copies made by the 0.2 installer: taken over when intact, kept when modified"
 H="$T/h10"; mkdir -p "$H/.claude/skills/context-diet"
 echo kept > "$H/.claude/skills/context-diet/user.txt"
 rc=0; HOME="$H" bash "$I" --agents claude --skills quality-gates,context-diet --global >/dev/null 2>"$T/e10" || rc=$?
@@ -65,8 +79,8 @@ HOME="$H" bash "$I" --agents claude --skills context-diet --global --copy >/dev/
 HOME="$H" bash "$I" --agents claude --skills context-diet --global >/dev/null
 [ -L "$H/.claude/skills/context-diet" ] || fail "copy -> symlink did not replace the managed copy with a link"
 HOME="$H" bash "$I" --agents claude --skills context-diet --global --copy >/dev/null || fail "symlink -> copy refused its own link"
-if [ -L "$H/.claude/skills/context-diet" ] || [ ! -f "$H/.claude/skills/context-diet/.agent-workshop-installed" ]; then fail "symlink -> copy did not produce a marked copy"; fi
-ok "mode switches replace our own link or marked copy, both directions"
+if [ -L "$H/.claude/skills/context-diet" ] || ! grep -q "^context-diet	copy	" "$H/.claude/skills/.agent-workshop-manifest.tsv"; then fail "symlink -> copy did not produce a tracked copy"; fi
+ok "mode switches replace our own link or tracked copy, both directions"
 H="$T/h12"; mkdir -p "$H/.claude/skills" "$T/foreign/context-diet"
 ln -s "$T/foreign/context-diet" "$H/.claude/skills/context-diet"
 rc=0; HOME="$H" bash "$I" --agents claude --skills context-diet --global >/dev/null 2>&1 || rc=$?
@@ -95,9 +109,10 @@ mkdir -p "$H/.claude/skills/shell-rtk"; echo kept > "$H/.claude/skills/shell-rtk
 HOME="$H" bash "$I" --agents claude --global --uninstall >/dev/null 2>&1 || fail "uninstall exited non-zero"
 if [ -e "$H/.claude/skills/context-diet" ] || [ -e "$H/.claude/skills/quality-gates" ]; then fail "uninstall left managed skills behind"; fi
 if [ ! -f "$H/.claude/skills/mine/SKILL.md" ] || [ ! -f "$H/.claude/skills/shell-rtk/SKILL.md" ]; then fail "uninstall removed unmanaged content"; fi
-ok "uninstall removes only our links and marked copies"
+if [ -e "$H/.claude/skills/.agent-workshop-manifest.tsv" ]; then fail "uninstall left its manifest behind"; fi
+ok "uninstall removes only our links and tracked copies"
 H="$T/h15"; mkdir -p "$H"
-listed(){ find "$H/.claude/skills" -mindepth 1 -maxdepth 1 -exec basename {} \; | sort | tr '\n' ' '; }
+listed(){ find "$H/.claude/skills" -mindepth 1 -maxdepth 1 ! -name '.*' -exec basename {} \; | sort | tr '\n' ' '; }
 expect_profile(){ rm -rf "$H/.claude"; HOME="$H" bash "$I" --agents claude --global --profile "$1" >/dev/null || fail "--profile $1 exited non-zero"
   [ "$(listed)" = "$2" ] || fail "--profile $1 installed '$(listed)', want '$2'"; }
 expect_profile micro "context-diet env-detect "
@@ -122,6 +137,10 @@ for f in references/compatibility.md references/profiles.md references/catalog.m
 done
 (cd "$S" && bash ../env-detect/scripts/detect-env.sh | grep -q '^OS=') || fail "probe not runnable from installed agent-onboard"
 ok "installed agent-onboard is self-contained (references, templates, sibling probe)"
+W="$T/nosub"; mkdir -p "$W/scripts" "$T/h16"; cp "$ROOT/scripts/install.sh" "$W/scripts/"; cp "$ROOT/installer.conf" "$W/"
+rc=0; HOME="$T/h16" bash "$W/scripts/install.sh" --global >/dev/null 2>"$T/e16" || rc=$?
+if [ "$rc" != 1 ] || ! grep -q "git submodule update --init" "$T/e16"; then fail "missing installer submodule not reported (exit $rc)"; fi
+ok "a checkout without the installer submodule says how to fetch it"
 OUT=$(bash "$ROOT/scripts/detect-env.sh")
 for f in HAS_OPENCODE HAS_CLAUDE_CODE HAS_CODEX HAS_PI HAS_CURSOR HAS_AIDER; do
   echo "$OUT" | grep -q "^$f=[01]" || fail "detect-env missing $f"

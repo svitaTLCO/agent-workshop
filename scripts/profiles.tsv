@@ -8,3 +8,4 @@ platform	linux	env-linux
 platform	mac	env-macos
 platform	windows-native	env-windows
 platform	windows-wsl	env-windows env-wsl
+modifier	airgapped	-mcp-essentials +local-models@platform

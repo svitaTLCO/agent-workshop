@@ -37,15 +37,37 @@ try {
 
   $p2 = New-Scratch 'c2-managed'
   $t2 = Join-Path $p2 '.opencode/skills/context-diet'
-  New-Item -ItemType Directory -Path $t2 | Out-Null
-  Set-Content -LiteralPath (Join-Path $t2 '.agent-workshop-installed') -Value 'agent-workshop'
-  Set-Content -LiteralPath (Join-Path $t2 'obsolete.txt') -Value 'old'
   $rc = Invoke-Installer @('-Agents','opencode','-Skills','context-diet','-Project') $p2
-  if ($rc -ne 0) { Fail "case2: expected exit 0, got $rc" }
-  if (Test-Path -LiteralPath (Join-Path $t2 'obsolete.txt')) { Fail 'case2: obsolete content survived' }
-  if (-not (Test-Path -LiteralPath (Join-Path $t2 'SKILL.md'))) { Fail 'case2: SKILL.md missing after re-copy' }
-  if (-not (Test-Path -LiteralPath (Join-Path $t2 '.agent-workshop-installed') -PathType Leaf)) { Fail 'case2: marker missing' }
-  Write-Output 'ok: replaces marked managed target (obsolete removed, SKILL.md + marker present)'
+  if ($rc -ne 0) { Fail "case2: install exit $rc" }
+  if (-not (Test-Path -LiteralPath (Join-Path $p2 '.opencode/skills/.agent-workshop-manifest.tsv'))) { Fail 'case2: manifest missing' }
+  $rc = Invoke-Installer @('-Agents','opencode','-Skills','context-diet','-Project') $p2
+  if ($rc -ne 0) { Fail "case2: re-copy of an intact copy exit $rc" }
+  Set-Content -LiteralPath (Join-Path $t2 'local.txt') -Value 'edited'
+  $rc = Invoke-Installer @('-Agents','opencode','-Skills','context-diet','-Project') $p2
+  if ($rc -ne 2) { Fail "case2: modified copy: exit $rc, want 2" }
+  if (-not (Test-Path -LiteralPath (Join-Path $t2 'local.txt'))) { Fail 'case2: local change overwritten without -Force' }
+  $rc = Invoke-Installer @('doctor','-Agents','opencode','-Skills','context-diet','-Project') $p2
+  if ($rc -ne 1) { Fail "case2: doctor did not flag the modified copy (exit $rc)" }
+  $rc = Invoke-Installer @('-Agents','opencode','-Skills','context-diet','-Project','-Force') $p2
+  if ($rc -ne 0) { Fail "case2: -Force exit $rc" }
+  if (Test-Path -LiteralPath (Join-Path $t2 'local.txt')) { Fail 'case2: -Force did not restore the copy' }
+  if (-not (Test-Path -LiteralPath (Join-Path $t2 'SKILL.md'))) { Fail 'case2: SKILL.md missing after -Force' }
+  Write-Output 'ok: intact copies are refreshed, modified ones kept (exit 2) until -Force'
+
+  $p2b = New-Scratch 'c2b-legacy'
+  $b2 = Join-Path $p2b '.opencode/skills'
+  New-Item -ItemType Directory -Path $b2 | Out-Null
+  $skillsSrc = Join-Path (Split-Path $PSScriptRoot -Parent) 'skills'
+  foreach ($s in 'context-diet','quality-gates') {
+    Copy-Item -LiteralPath (Join-Path $skillsSrc $s) -Destination (Join-Path $b2 $s) -Recurse
+    Set-Content -LiteralPath (Join-Path $b2 "$s/.agent-workshop-installed") -Value 'agent-workshop'
+  }
+  Add-Content -LiteralPath (Join-Path $b2 'quality-gates/SKILL.md') -Value 'edited'
+  $rc = Invoke-Installer @('-Agents','opencode','-Skills','context-diet,quality-gates','-Project') $p2b
+  if ($rc -ne 2) { Fail "case2b: upgrade from marker-based copies: exit $rc, want 2" }
+  if (Test-Path -LiteralPath (Join-Path $b2 'context-diet/.agent-workshop-installed')) { Fail 'case2b: intact 0.2 copy not taken over' }
+  if (-not (Select-String -LiteralPath (Join-Path $b2 'quality-gates/SKILL.md') -Pattern 'edited' -Quiet)) { Fail 'case2b: modified 0.2 copy overwritten' }
+  Write-Output 'ok: copies made by the 0.2 installer: taken over when intact, kept when modified'
 
   $p3 = New-Scratch 'c3-invalid'
   $before = TreeCount $p3
@@ -90,7 +112,7 @@ try {
   if (Test-Path -LiteralPath (Join-Path $p4 '.opencode/skills/context-diet')) { Fail 'case6: managed skill survived uninstall' }
   $rc = Invoke-Installer @('-Agents','opencode','-Project','-Uninstall') $p5
   if (-not (Test-Path -LiteralPath (Join-Path $t5 'user.txt'))) { Fail 'case6: uninstall removed unmanaged content' }
-  Write-Output 'ok: uninstall removes only marked copies'
+  Write-Output 'ok: uninstall removes only tracked copies'
 }
 finally {
   Remove-Item -LiteralPath $script:tempRoot -Recurse -Force -ErrorAction SilentlyContinue
