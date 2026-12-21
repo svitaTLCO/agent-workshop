@@ -1,10 +1,11 @@
 #Requires -Version 5.1
 # Per-agent installer, copy mode only (symlinks need dev mode/admin). Idempotent; refuses unmanaged targets (exit 2).
-# Usage: powershell -ExecutionPolicy Bypass -File scripts/install.ps1 [-Agents a[,b]] [-Skills s[,t]] [-Project] [-Uninstall]
+# Usage: powershell -ExecutionPolicy Bypass -File scripts/install.ps1 [-Agents a[,b]] [-Skills s[,t] | -Profile P] [-Project] [-Uninstall]
+# Profile: [airgapped+]<level>[+<platform>], e.g. daily+windows-native; sets come from scripts/profiles.tsv.
 # A target is ours when it holds the marker file; anything else is refused (exit 2) before any target is touched.
 # Agents: opencode, claude-code (alias: claude), codex, pi, cursor, aider. Omit -Agents to auto-detect.
 # Adapter table mirrored in skills/agent-onboard/references/compatibility.md. Quality gate: scripts/test-install.ps1 (run by scripts/ci-local.sh).
-param([string[]]$Agents = @(), [string[]]$Skills = @(), [switch]$Project, [switch]$Uninstall)
+param([string[]]$Agents = @(), [string[]]$Skills = @(), [string]$Profile = '', [switch]$Project, [switch]$Uninstall)
 $ErrorActionPreference = 'Stop'
 # With -File a list like a,b arrives as one string: split it here.
 $Agents = @($Agents | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
@@ -28,7 +29,22 @@ if (-not $agents) {
 }
 if (-not $agents) { $agents = $all }
 $known = Get-ChildItem $skillroot -Directory | Select-Object -ExpandProperty Name
-if (-not $Skills) {
+if ($Profile) {
+  if ($Skills) { throw '-Profile and -Skills are mutually exclusive' }
+  $rows = Get-Content (Join-Path $PSScriptRoot 'profiles.tsv') | Where-Object { $_ -and -not $_.StartsWith('#') } | ForEach-Object { ,($_ -split "`t") }
+  $levelSet = $null; $platformSet = @(); $airgapped = $false; $nLevel = 0; $nPlatform = 0
+  foreach ($tok in ($Profile -split '\+')) {
+    $lv = $rows | Where-Object { $_[0] -eq 'level' -and $_[1] -ceq $tok }
+    $pf = $rows | Where-Object { $_[0] -eq 'platform' -and $_[1] -ceq $tok }
+    if ($tok -ceq 'airgapped') { $airgapped = $true }
+    elseif ($lv) { $levelSet = $lv[2] -split ' '; $nLevel++ }
+    elseif ($pf) { $platformSet = $pf[2] -split ' '; $nPlatform++ }
+    else { throw "unknown profile part: $tok (use [airgapped+]<level>[+<platform>]; see scripts/profiles.tsv)" }
+  }
+  if ($nLevel -ne 1 -or $nPlatform -gt 1) { throw 'profile needs exactly one level and at most one platform: [airgapped+]<level>[+<platform>]' }
+  $skills = @($levelSet) + @($platformSet)
+  if ($airgapped) { $skills = @($skills | Where-Object { $_ -ne 'mcp-essentials' -and $_ -ne 'local-models' }) + 'local-models' }
+} elseif (-not $Skills) {
   $skills = $known
 } else {
   $skills = foreach ($s in $Skills) {

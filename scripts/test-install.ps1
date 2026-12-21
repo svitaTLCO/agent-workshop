@@ -74,6 +74,17 @@ try {
   if (Test-Path -LiteralPath (Join-Path $p5 '.opencode/skills/context-diet')) { Fail 'case5: refusal left a partial install behind' }
   Write-Output 'ok: refusal happens before any target is touched'
 
+  $p7 = New-Scratch 'c7-profile'
+  $rc = Invoke-Installer @('-Agents','opencode','-Profile','airgapped+power+windows-wsl','-Project') $p7
+  if ($rc -ne 0) { Fail "case7: -Profile exit $rc" }
+  $got = (Get-ChildItem (Join-Path $p7 '.opencode/skills') -Directory | Select-Object -ExpandProperty Name | Sort-Object) -join ' '
+  $want = 'agent-onboard context-diet env-detect env-windows env-wsl local-models memory-system shell-rtk'
+  if ($got -ne $want) { Fail "case7: -Profile installed '$got', want '$want'" }
+  foreach ($bad in 'bogus','linux','micro+lean') {
+    if ((Invoke-Installer @('-Agents','opencode','-Profile',$bad,'-Project') $p7) -eq 0) { Fail "case7: invalid profile accepted: $bad" }
+  }
+  Write-Output 'ok: -Profile installs exactly the documented set'
+
   $rc = Invoke-Installer @('-Agents','opencode,codex','-Project','-Uninstall') $p4
   if ($rc -ne 0) { Fail "case6: uninstall exit $rc" }
   if (Test-Path -LiteralPath (Join-Path $p4 '.opencode/skills/context-diet')) { Fail 'case6: managed skill survived uninstall' }

@@ -77,6 +77,7 @@ cd agent-workshop
 ./scripts/install.sh                                  # global; auto-detects agents present on this machine
 ./scripts/install.sh --agents opencode,claude-code --skills context-diet   # per-agent + per-skill picks (validated)
 ./scripts/install.sh --project --copy                 # project-scoped (./.opencode, ./.claude, ./.agents next to cwd), copied not symlinked
+./scripts/install.sh --profile daily+linux             # exactly the skills of a profile: [airgapped+]<level>[+<platform>]
 ./scripts/install.sh --uninstall                      # removes only what this installer placed (its links and marked copies)
 ```
 

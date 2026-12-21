@@ -1,0 +1,10 @@
+# Generated from skills/agent-onboard/references/profiles.md by scripts/check-profiles.py --write. Do not edit.
+level	micro	context-diet env-detect
+level	lean	context-diet env-detect agent-onboard
+level	daily	context-diet env-detect agent-onboard memory-system shell-rtk
+level	power	context-diet env-detect agent-onboard memory-system shell-rtk mcp-essentials
+level	station	context-diet env-detect agent-onboard memory-system shell-rtk mcp-essentials local-models
+platform	linux	env-linux
+platform	mac	env-macos
+platform	windows-native	env-windows
+platform	windows-wsl	env-windows env-wsl

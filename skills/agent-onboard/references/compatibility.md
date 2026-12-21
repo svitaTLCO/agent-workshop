@@ -13,7 +13,7 @@ the `env-detect` probe (`detect-env.sh`) implements the same presence probes (`H
 | cursor | `~/.agents/skills/` | `.agents/skills/` | `AGENTS.md` | `cursor` binary or `~/.cursor` |
 | aider / generic | `~/.agents/skills/` | `.agents/skills/` | `AGENTS.md` | `aider` binary or `~/.aider.conf.yml` |
 
-Selection: `install.sh --agents a[,b] --skills s[,t] --project|--global [--copy] [--uninstall]`;
+Selection: `install.sh --agents a[,b] --skills s[,t] --project|--global [--copy] [--uninstall]` (or `--profile [airgapped+]<level>[+<platform>]` in place of `--skills`);
 omitting `--agents` auto-detects via the presence signals, falling back to all agents.
 Unknown agent/skill names exit non-zero listing valid options. Quality gate: `bash scripts/test-install.sh`.
 

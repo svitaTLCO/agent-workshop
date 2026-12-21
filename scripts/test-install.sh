@@ -89,6 +89,21 @@ HOME="$H" bash "$I" --agents claude --global --uninstall >/dev/null 2>&1 || fail
 if [ -e "$H/.claude/skills/context-diet" ] || [ -e "$H/.claude/skills/quality-gates" ]; then fail "uninstall left managed skills behind"; fi
 if [ ! -f "$H/.claude/skills/mine/SKILL.md" ] || [ ! -f "$H/.claude/skills/shell-rtk/SKILL.md" ]; then fail "uninstall removed unmanaged content"; fi
 ok "uninstall removes only our links and marked copies"
+H="$T/h15"; mkdir -p "$H"
+listed(){ find "$H/.claude/skills" -mindepth 1 -maxdepth 1 -exec basename {} \; | sort | tr '\n' ' '; }
+expect_profile(){ rm -rf "$H/.claude"; HOME="$H" bash "$I" --agents claude --global --profile "$1" >/dev/null || fail "--profile $1 exited non-zero"
+  [ "$(listed)" = "$2" ] || fail "--profile $1 installed '$(listed)', want '$2'"; }
+expect_profile micro "context-diet env-detect "
+expect_profile lean "agent-onboard context-diet env-detect "
+expect_profile daily+linux "agent-onboard context-diet env-detect env-linux memory-system shell-rtk "
+expect_profile power+windows-wsl "agent-onboard context-diet env-detect env-windows env-wsl mcp-essentials memory-system shell-rtk "
+expect_profile station+mac "agent-onboard context-diet env-detect env-macos local-models mcp-essentials memory-system shell-rtk "
+expect_profile airgapped+power+linux "agent-onboard context-diet env-detect env-linux local-models memory-system shell-rtk "
+for bad in bogus linux daily+bogus micro+lean ""; do
+  if HOME="$H" bash "$I" --agents claude --global --profile "$bad" >/dev/null 2>&1; then fail "invalid --profile accepted: '$bad'"; fi
+done
+if HOME="$H" bash "$I" --agents claude --global --profile micro --skills context-diet >/dev/null 2>&1; then fail "--profile together with --skills accepted"; fi
+ok "--profile installs exactly the documented set for each level, platform and airgapped"
 H="$T/h9"; mkdir -p "$H"
 HOME="$H" bash "$I" --agents claude --skills agent-onboard,env-detect --global --copy >/dev/null
 S="$H/.claude/skills/agent-onboard"

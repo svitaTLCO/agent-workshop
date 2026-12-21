@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Idempotent per-agent installer: symlink (default) or copy skills into agent discovery paths.
-# Usage: install.sh [--project|--global] [--copy] [--uninstall] [--agents a[,b]] [--skills s[,t]|all]
+# Usage: install.sh [--project|--global] [--copy] [--uninstall] [--agents a[,b]] [--skills s[,t]|all | --profile P]
+# Profile: [airgapped+]<level>[+<platform>], e.g. daily+linux; sets come from scripts/profiles.tsv,
+# generated from skills/agent-onboard/references/profiles.md.
 # Agents: opencode, claude-code (alias: claude), codex, pi, cursor, aider. Omit --agents to auto-detect.
 # Ownership: a target is ours when it is a symlink ending in skills/<name> or a directory holding the
 # marker file. Anything else is refused (exit 2) before any target is touched.
@@ -8,13 +10,14 @@
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ALL_AGENTS="opencode claude-code codex pi cursor aider"
-SCOPE=global MODE=symlink ACTION=install AGENTS="" SKILLS=all
+SCOPE=global MODE=symlink ACTION=install AGENTS="" SKILLS=all PROFILE="" SKILLS_SET=0
 need(){ if [ $# -lt 2 ] || [ -z "$2" ]; then echo "option $1 needs a value" >&2; exit 1; fi; }
 while [ $# -gt 0 ]; do case "$1" in
   --project) SCOPE=project;; --global) SCOPE=global;;
   --copy) MODE=copy;; --uninstall) ACTION=uninstall;;
   --agents) need "$@"; AGENTS=${2//,/ }; shift;;
-  --skills) need "$@"; SKILLS=${2//,/ }; shift;;
+  --skills) need "$@"; SKILLS=${2//,/ }; SKILLS_SET=1; shift;;
+  --profile) need "$@"; PROFILE=$2; shift;;
   *) echo "unknown option: $1" >&2; exit 1;; esac; shift; done
 A=""
 for a in $AGENTS; do
@@ -33,6 +36,27 @@ if [ -z "$AGENTS" ]; then
   if [ -z "$AGENTS" ]; then AGENTS="$ALL_AGENTS"; fi
 fi
 KNOWN=$(cd "$ROOT/skills" && for d in */; do if [ -f "${d}SKILL.md" ]; then printf '%s ' "${d%/}"; fi; done)
+if [ -n "$PROFILE" ]; then
+  if [ "$SKILLS_SET" = 1 ]; then echo "--profile and --skills are mutually exclusive" >&2; exit 1; fi
+  DATA="$ROOT/scripts/profiles.tsv"
+  profile_row(){ awk -F'\t' -v k="$1" -v n="$2" '$1==k && $2==n {print $3; f=1} END {exit !f}' "$DATA"; }
+  profile_names(){ awk -F'\t' -v k="$1" '$1==k {printf "%s ", $2}' "$DATA"; }
+  LEVEL_SET="" PLATFORM_SET="" AIRGAPPED=0 NLEVEL=0 NPLATFORM=0
+  for tok in ${PROFILE//+/ }; do
+    if [ "$tok" = airgapped ]; then AIRGAPPED=1
+    elif row=$(profile_row level "$tok"); then LEVEL_SET=$row; NLEVEL=$((NLEVEL+1))
+    elif row=$(profile_row platform "$tok"); then PLATFORM_SET=$row; NPLATFORM=$((NPLATFORM+1))
+    else echo "unknown profile part: $tok (levels: $(profile_names level); platforms: $(profile_names platform); modifier: airgapped)" >&2; exit 1; fi
+  done
+  if [ "$NLEVEL" != 1 ] || [ "$NPLATFORM" -gt 1 ]; then
+    echo "profile needs exactly one level and at most one platform: [airgapped+]<level>[+<platform>]" >&2; exit 1
+  fi
+  SKILLS="$LEVEL_SET $PLATFORM_SET"
+  if [ "$AIRGAPPED" = 1 ]; then
+    S=""; for s in $SKILLS; do if [ "$s" != mcp-essentials ] && [ "$s" != local-models ]; then S="$S $s"; fi; done
+    SKILLS="$S local-models"
+  fi
+fi
 if [ "$SKILLS" = all ]; then SKILLS=$KNOWN
 else
   for s in $SKILLS; do

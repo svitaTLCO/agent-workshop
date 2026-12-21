@@ -1,6 +1,6 @@
 # Profiles
 
-A **profile** is a composition: `level` × `platform`, optionally with the `airgapped` modifier. Profiles are advisory — tooling never enforces them; this file is the single source of truth (README quotes examples only).
+A **profile** is a composition: `level` × `platform`, optionally with the `airgapped` modifier. Profiles are advisory — nothing enforces them, and the installer applies one only on request (`install.sh --profile daily+linux`, `install.ps1 -Profile …`). This file is the single source of truth: `scripts/profiles.tsv`, which the installers read, is generated from the tables below by `scripts/check-profiles.py --write` (README quotes examples only).
 
 ## Levels
 
