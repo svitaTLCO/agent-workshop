@@ -159,7 +159,7 @@ skills/
   ⌨️  shell-rtk          token-optimized shell wrapper (60–99% savings)
   🧮 local-models       RAM-based model picker + agent wiring
   🔌 mcp-essentials     minimal MCP set per task
-  💾 memory-system      global + project MEMORY.md wiring
+  💾 memory-system      global + project memory wiring, per agent
   🛠️  skill-creator      scaffold new skills with template + lint
   🔎 repo-review         evidence-backed repository and PR review reports
 ```
