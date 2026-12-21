@@ -1,0 +1,1 @@
+{"completion_tokens":13,"elapsed_s":1.78,"error":null,"expected":"agent-onboard","finish":"stop","http":200,"kind":"smoke","lane":"azure","match":true,"prompt_tokens":931,"reasoning_tokens":0,"repeat":1,"scen_kind":"positive","scenario_id":"scn-agent-onboard-p1","selected":"agent-onboard","target":"agent-onboard","ts":"2026-12-21T12:53:58"}
