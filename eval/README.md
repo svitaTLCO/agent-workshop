@@ -44,5 +44,6 @@ R defaults to 5 for baseline/trial, 3 for smoke. Rerunning a run-id overwrites i
 `runs/<id>/{manifest.yaml, results.jsonl, summary.md}` — committed (reproducible, auditable).
 `runs/<id>/raw/` — gitignored API payloads. `spend.log` — committed call ledger (no secrets).
 Manifests pin model/deployment pins, date, template T verbatim, suite SHA, catalog SHA, R, caps, C0s.
-Secrets never live here: Azure creds in `~/.config/agent-workshop/eval-azure.env`, galene key in
+Secrets never live here: Azure creds in `~/.config/agent-workshop/eval-azure.env` (optional
+`AZURE_EVAL_PIN_LABEL` names the resource in manifests; default `azure-resource`), galene key in
 `~/.local/share/opencode/auth.json`.

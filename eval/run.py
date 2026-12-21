@@ -138,7 +138,8 @@ def lane_config(lane):
             die("Azure env vars incomplete")
         url = f"{env['AZURE_EVAL_ENDPOINT']}/openai/deployments/{AZURE_DEPLOYMENT}/chat/completions?api-version={env['AZURE_EVAL_API_VERSION']}"
         headers = {"api-key": env["AZURE_EVAL_API_KEY"], "Content-Type": "application/json"}
-        pin = f"azure openai deployment {AZURE_DEPLOYMENT} @ <azure-resource> (api-version {env['AZURE_EVAL_API_VERSION']})"
+        label = env.get("AZURE_EVAL_PIN_LABEL") or "azure-resource"
+        pin = f"azure openai deployment {AZURE_DEPLOYMENT} @ {label} (api-version {env['AZURE_EVAL_API_VERSION']})"
         return url, headers, pin, False
     key = json.loads((Path.home() / ".local/share/opencode/auth.json").read_text())["galeneai"]["key"]
     return (
