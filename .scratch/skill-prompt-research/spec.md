@@ -9,9 +9,9 @@ Assembled at ticket 12 (2026-09-17). Round-1 drafts **fail the adoption test** (
 | `T-nn` | `.scratch/skill-prompt-research/issues/nn-*`.md → its `## Answer` section |
 | `RUN <id>` | `eval/runs/<id>/` — committed `manifest.yaml`/`results.jsonl`/`summary.md`, gitignored `raw/`; rescore-verified (`eval/run.py score`) |
 | `ART` | `.scratch/skill-prompt-research/adjudication/trial-deltas-units.json` |
-| `SOTA` | `research/sota-survey` @`dc9a7ef` `FINDINGS.md` (ticket T-02); its `[F n]` tags cite numbered sources 1–16 in that file; `[I]` = its inference |
-| `LANE` | `research/local-lane-probe` @`333c12d` `FINDINGS.md` (ticket T-03) |
-| `GAP` | `research/gap-analysis` @`efdfe22` `FINDINGS.md` (ticket T-08): per-target gaps + CP1–CP8; its tags cite SOTA bullets |
+| `SOTA` | `research/sota-survey` @`b351d9a` `FINDINGS.md` (ticket T-02); its `[F n]` tags cite numbered sources 1–16 in that file; `[I]` = its inference |
+| `LANE` | `research/local-lane-probe` @`2151b58` `FINDINGS.md` (ticket T-03) |
+| `GAP` | `research/gap-analysis` @`15fc354` `FINDINGS.md` (ticket T-08): per-target gaps + CP1–CP8; its tags cite SOTA bullets |
 
 Runs inventory: `smoke-001`, `ovr-demo`, `baseline-001` (live corpus anchor), `t1-pair-{evwsl,lmelm,cdm}-001`, `t1-cdm-nm6-retry-001`, `t1-solo-{agentonboard,envdetect,envlinux,qualitygates,shellrtk,skillcreator}-001`, `post-final-001` (draft, full), `post-final-galene-001` (draft, 16-scenario subset). Final spend ledger `eval/spend.log`: **azure 853/1,500 · galene 86/100** [FACT — T-11]. Suite frozen sha256 `8c261a1d…f44e32` (Q7 amendment `q7-amendment.patch`); any further edit invalidates comparability and needs a fresh Baseline + human approval [FACT — T-04 Q7, T-05].
 
