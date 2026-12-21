@@ -202,7 +202,9 @@ agent-workshop/
 │   ├── install.sh          # bash installer (symlink or copy; refuses unmanaged targets)
 │   ├── install.ps1         # PowerShell installer (same adapter table + ownership contract)
 │   ├── test-install.sh     # installer regression gate
-│   ├── test-install.ps1    # PowerShell installer regression gate (windows-latest)
+│   ├── test-install.ps1    # PowerShell installer regression gate
+│   ├── ci-local.sh         # local release gate: runs every check (no hosted CI)
+│   ├── check-no-internal.sh # refuses home paths, Azure hostnames, personal emails
 │   ├── test-skill-discovery.sh  # consumer discovery gate (npx skills add ./ --list)
 │   └── validate-skills.py  # structural spec compliance linter
 ├── docs/
@@ -215,7 +217,6 @@ agent-workshop/
 
 ## Roadmap 🛰️
 
-- [ ] End-to-end CI validation badge
 - [ ] Per-environment sysadmin skills (day-2 ops beyond the diagnose/verify pairs, per OS)
 - [ ] Dedicated memory layer (durable cross-session store beyond `memory-system`)
 - [ ] More battle-tested DevOps patterns (CI/CD, IaC, rollout/rollback runbooks)
@@ -229,7 +230,7 @@ Every PR must include:
 - ✅ Spec validation pass (`python3 scripts/validate-skills.py`)
 - ✅ Clear statement of which machine/workflow it optimizes
 - ✅ Verification evidence (`doctor` output or before/after token measurement)
-- ✅ CI green (`.github/workflows/validate.yml`: structure, profiles, installer regression, consumer discovery, shellcheck)
+- ✅ Local gate green (`bash scripts/ci-local.sh`: structure, profiles, internal identifiers, installer regression in bash and PowerShell, consumer discovery, shellcheck) — this repo has no hosted CI
 - ✅ No secrets, no drift, no silent behavior changes
 
 ## License 📜

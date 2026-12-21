@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Local release gate: runs every check of this repo on the developer's machine.
+# There is no hosted CI; run this before every push. Exits non-zero on the first failure.
+# Needs: bash, python3, node/npx, and docker (or native shellcheck + pwsh).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+step(){ printf '\n== %s\n' "$1"; }
+SH_FILES="scripts/install.sh scripts/test-install.sh scripts/detect-env.sh scripts/test-skill-discovery.sh scripts/check-no-internal.sh scripts/ci-local.sh"
+SHELLCHECK_IMAGE=koalaman/shellcheck:v0.10.0
+PWSH_IMAGE=mcr.microsoft.com/powershell:lts-alpine-3.20
+
+step "structure and profiles"
+python3 scripts/validate-skills.py | tail -1
+python3 scripts/check-profiles.py
+
+step "internal identifiers"
+bash scripts/check-no-internal.sh
+
+step "installer regression (bash)"
+bash scripts/test-install.sh | tail -1
+
+step "consumer discovery (npx skills)"
+sh scripts/test-skill-discovery.sh | tail -1
+
+step "shellcheck"
+if command -v shellcheck >/dev/null 2>&1; then
+  # shellcheck disable=SC2086
+  shellcheck $SH_FILES
+elif command -v docker >/dev/null 2>&1; then
+  # shellcheck disable=SC2086
+  docker run --rm -v "$PWD":/mnt:ro -w /mnt "$SHELLCHECK_IMAGE" $SH_FILES
+else
+  echo "FAIL: need shellcheck or docker" >&2; exit 1
+fi
+echo "shellcheck: clean"
+
+step "installer regression (PowerShell)"
+if command -v pwsh >/dev/null 2>&1; then
+  pwsh -NoProfile -File scripts/test-install.ps1 | tail -1
+elif command -v docker >/dev/null 2>&1; then
+  docker run --rm -v "$PWD":/mnt:ro -w /mnt "$PWSH_IMAGE" pwsh -NoProfile -File scripts/test-install.ps1 | tail -1
+else
+  echo "FAIL: need pwsh or docker" >&2; exit 1
+fi
+
+printf '\nci-local: all checks passed\n'

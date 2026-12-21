@@ -2,7 +2,7 @@
 # Per-agent installer, copy mode only (symlinks need dev mode/admin). Idempotent; refuses unmanaged targets (exit 2).
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/install.ps1 [-Agents a[,b]] [-Skills s[,t]] [-Project]
 # Agents: opencode, claude-code (alias: claude), codex, pi, cursor, aider. Omit -Agents to auto-detect.
-# Adapter table mirrored in docs/compatibility.md. Quality gate: scripts/test-install.ps1 (windows-latest job in .github/workflows/validate.yml).
+# Adapter table mirrored in docs/compatibility.md. Quality gate: scripts/test-install.ps1 (run by scripts/ci-local.sh).
 param([string[]]$Agents = @(), [string[]]$Skills = @(), [switch]$Project)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent

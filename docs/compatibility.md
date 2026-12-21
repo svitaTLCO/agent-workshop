@@ -27,4 +27,4 @@ OS routing: `env-detect` → `env-wsl` (IS_WSL=1) / `env-macos` (darwin) / `env-
 
 `install.ps1` mirrors the same table, validation, auto-detect, `-Project` scope, and refusal contract
 (copy mode only; symlinks need dev rights). Quality gate: `pwsh scripts/test-install.ps1`
-(windows-latest job in `.github/workflows/validate.yml`).
+(run by `scripts/ci-local.sh`; pwsh on Linux — not yet exercised on Windows PowerShell 5.1).
