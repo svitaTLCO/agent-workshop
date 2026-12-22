@@ -6,7 +6,7 @@ license: Apache-2.0
 
 # Env WSL
 
-Token budget: only this file; `references/wsl-runbook.md` (setup details), `references/lifecycle-daemons.md` (what dies + how to persist it), `references/network-devices.md` (port matrix, proxy, USB/GPU sizing) load on demand; gates run as `scripts/verify-wsl.sh` (prereqs) + `scripts/diagnose-wsl.sh` (live triage).
+Token budget: only this file; `references/wsl-runbook.md` (setup details, calling WSL from Windows), `references/lifecycle-daemons.md` (what dies + how to persist it), `references/network-devices.md` (port matrix, proxy, USB/GPU sizing) load on demand; gates run as `scripts/verify-wsl.sh` (prereqs) + `scripts/diagnose-wsl.sh` (live triage).
 Requires `env-detect` (`IS_WSL=1`).
 
 - Complete standalone home: every capability below has a native WSL path; never steer work to another environment or distro. The one sanctioned exit is hardware/identity-bound workloads → native Windows, always labeled with its costs (see Workload ownership). Same-box parity with the other env skills — routing decisions live at the user.

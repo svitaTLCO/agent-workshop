@@ -7,7 +7,7 @@
 - A failing native-module build (node-gyp) needs MSVC below before retrying.
 
 ## Python
-- Use the launcher, never assume `python.exe`: `py -0p` lists installs.
+- Use the launcher, never assume `python.exe`: `py -0p` lists installs. `python3` is often the Microsoft Store alias (prints "Python was not found", exit 49): call `py -3` or the full interpreter path.
 - Per-project isolation: `py -m venv .venv`; prefer passing the absolute interpreter path (`.venv\Scripts\python.exe`) to tools over activating in each shell.
 - No system-wide `pip install`; `--user` output isn't on PATH anyway.
 

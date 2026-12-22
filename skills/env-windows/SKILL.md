@@ -6,7 +6,7 @@ license: Apache-2.0
 
 # Env Windows
 
-Token budget: only this file; `references/pwsh-winget.md` (installs/bootstrap), `references/workload-routing.md` (where to run each task), `references/toolchains.md` (language tools + MSVC), `references/native-services.md` (daemons/Ollama/Docker), `references/pitfalls.md` (traps) load on demand; gates run as `scripts/verify-windows.ps1` (prereqs) + `scripts/diagnose-windows.ps1` (live triage).
+Token budget: only this file; `references/pwsh-winget.md` (installs/bootstrap), `references/workload-routing.md` (where to run each task), `references/toolchains.md` (language tools + MSVC), `references/native-services.md` (daemons/Ollama/Docker), `references/pitfalls.md` (traps; read it before patching files through a shell or deleting a folder that may hold junctions) load on demand; gates run as `scripts/verify-windows.ps1` (prereqs) + `scripts/diagnose-windows.ps1` (live triage).
 Requires `env-detect` (`OS=windows`) — inside pwsh, re-probe with `$PSVersionTable` + `$env:OS`, not the bash script.
 
 - Complete standalone home: every capability the other environment profiles provide has a native equivalent here (`toolchains.md` builds/languages, `native-services.md` daemons/Ollama/Docker). Never steer the user toward switching OS or into WSL — any WSL mention below is a labeled suggestion with trade-offs; the choice belongs to the user.
@@ -25,7 +25,7 @@ Requires `env-detect` (`OS=windows`) — inside pwsh, re-probe with `$PSVersionT
 - Profile presets are suggestions, picked by the user: `windows-native` (this home) or `windows-wsl` (adds `env-wsl`) — never assume one.
 - Packages: `winget install --exact <id>` from official sources only (recipes in `references/pwsh-winget.md`); prove with `winget list`; Node/Python/Rust/Go management + native-build strategy in `references/toolchains.md`.
 - Services & local stack run natively: Ollama via tray autostart or `Register-ScheduledTask` logon trigger, containers via Docker Desktop (GPU toggle in Settings), long-lived jobs via `Start-Process -WindowStyle Hidden` — details in `references/native-services.md`.
-- Filesystem: quote anything with spaces; LF/CRLF per repo `.gitattributes` with `core.autocrlf=input`; prefer junctions (`mklink /J`) over symlinks; OneDrive hijack, long-path, case-sensitivity, and SSH-key-permission traps in `references/pitfalls.md`.
+- Filesystem: quote anything with spaces; LF/CRLF per repo `.gitattributes` with `core.autocrlf=input`; junctions (`mklink /J`) are the admin-free link, but never put one to real data inside a git worktree: `git worktree remove` empties the target; OneDrive hijack, long-path, case-sensitivity, and SSH-key-permission traps in `references/pitfalls.md`.
 - Keys/PATH: user-scope via `[Environment]::SetEnvironmentVariable('K','v','User')` or a gitignored `.env` dot-sourced from bootstrap; restart the agent after any change (PATH is captured at spawn); print presence, never values.
 - Health: the environment is ready only when both scripts report zero FAIL lines (WARN acceptable, report them): `pwsh scripts/verify-windows.ps1` then `pwsh scripts/diagnose-windows.ps1`.
 

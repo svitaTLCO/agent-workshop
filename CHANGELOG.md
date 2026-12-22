@@ -20,6 +20,11 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   compares a server with the repository and shows the image in use and where the
   data is; covered by `scripts/test-drift-check.sh` in `ci-local.sh`. Trigger
   selection is not measured yet.
+- `env-windows`: traps for Windows PowerShell 5.1 encoding, `ConvertTo-Json`
+  depth, Python text encoding, regex backslashes, `sed -i` on CRLF files,
+  `grep -q` with `pipefail`, and the `python3` Store alias.
+- `env-wsl`: how to send commands from Windows, `pkill -f` self-match, and
+  `--network host` under Docker Desktop.
 
 ### Changed
 
@@ -27,6 +32,12 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   data, security or production, span several components, or go to a customer
   (`references/independent-review.md`). A new test or check must be seen
   failing once. The description is unchanged, so skill selection is too.
+
+### Fixed
+
+- `env-windows` recommended junctions without a warning. `git worktree remove`
+  follows a junction inside the worktree and deletes the target's files, even
+  without `--force`; the skill now says so and gives the safe removal order.
 
 ## [0.3.0] - 2026-12-21
 
