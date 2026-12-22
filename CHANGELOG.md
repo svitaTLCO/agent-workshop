@@ -4,6 +4,13 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
 
 ## [Unreleased]
 
+### Added
+
+- `guarded-production-write`: one-off changes to live data, files or settings,
+  with a change set, backup, preconditions, read-back and a rehearsed undo.
+  Ships a guarded bulk-update template for PostgreSQL. Trigger selection is
+  not measured yet (`docs/skill-authoring-standard.md`, V1-V4).
+
 ## [0.3.0] - 2026-12-21
 
 ### Changed
