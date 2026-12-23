@@ -21,6 +21,13 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   data is; covered by `scripts/test-drift-check.sh` in `ci-local.sh`. Trigger
   selection is not measured yet.
 
+### Changed
+
+- `quality-gates`: rung 6 adds one independent review for changes that touch
+  data, security or production, span several components, or go to a customer
+  (`references/independent-review.md`). A new test or check must be seen
+  failing once. The description is unchanged, so skill selection is too.
+
 ## [0.3.0] - 2026-12-21
 
 ### Changed
