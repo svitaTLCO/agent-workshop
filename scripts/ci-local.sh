@@ -46,6 +46,9 @@ python3 scripts/test-ab.py
 step "MCP package snapshot regression"
 python3 scripts/test-mcp-snapshot.py
 
+step "history scan regression"
+python3 scripts/test-scan-history.py
+
 step "installer regression (bash)"
 bash scripts/test-install.sh | tail -1
 

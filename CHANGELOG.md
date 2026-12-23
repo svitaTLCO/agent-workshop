@@ -40,6 +40,12 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   (2026-07-28 and earlier), and stops an update with an unchanged version or page
   address; covered by `scripts/test-mcp-snapshot.py` in `ci-local.sh`. Trigger
   selection is not measured yet.
+- `guarded-history`: keep secrets and private data out of a push, and take them
+  out of the history on explicit request, stopping before the forced push.
+  `scripts/scan-history.py` reads commits, messages and leftover objects without
+  printing the values, and proves that nothing is left after a rewrite; covered by
+  `scripts/test-scan-history.py` in `ci-local.sh`. Trigger selection is not
+  measured yet.
 - `env-windows`: traps for Windows PowerShell 5.1 encoding, `ConvertTo-Json`
   depth, Python text encoding, regex backslashes, `sed -i` on CRLF files,
   `grep -q` with `pipefail`, and the `python3` Store alias.

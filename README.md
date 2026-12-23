@@ -8,7 +8,7 @@
 
 <br>
 
-![skills](https://img.shields.io/badge/skills-21%20spec--valid-brightgreen?style=for-the-badge)
+![skills](https://img.shields.io/badge/skills-22%20spec--valid-brightgreen?style=for-the-badge)
 ![quality](https://img.shields.io/badge/quality%20gates-execution--proven-purple?style=for-the-badge)
 ![tokens](https://img.shields.io/badge/tokens-budgeted-blue?style=for-the-badge)
 ![agents](https://img.shields.io/badge/agents-opencode%20%C2%B7%20claude%20%C2%B7%20codex%20%C2%B7%20pi%20%C2%B7%20cursor-orange?style=for-the-badge)
@@ -181,6 +181,7 @@ skills/
   🌳 worktree-safety    parallel copies of a repo, removed without losing work or linked data
   ⚖️  controlled-comparison  is it really faster or better? alternated runs, rule fixed first
   🔗  mcp-client-proof     the updated MCP connector works in the real client, not only in tests
+  🕵️  guarded-history      no secrets or private data in a push; out of the history on request
 ```
 
 Templates, scripts, and docs live alongside — see [Repo Map](#repo-map).
@@ -211,11 +212,11 @@ agent-workshop/
 ├── README.md               # you are here
 ├── CONTRIBUTING.md         # how to add your own “knife”
 ├── LICENSE                 # Apache-2.0
-├── skills/                 # 21 spec-valid agent skills
+├── skills/                 # 22 spec-valid agent skills
 │   ├── agent-onboard/
 │   ├── quality-gates/
 │   ├── context-diet/
-│   └── …                   # env, shell, models, memory, MCP, creator, review, live writes, packages, releases, contracts, worktrees, comparisons, MCP proof
+│   └── …                   # env, shell, models, memory, MCP, creator, review, live writes, packages, releases, contracts, worktrees, comparisons, MCP proof, history
 ├── scripts/
 │   ├── check-profiles.py   # profile/doc consistency guard
 │   ├── detect-env.sh       # wrapper for skills/env-detect/scripts/detect-env.sh
@@ -231,6 +232,7 @@ agent-workshop/
 │   ├── test-inspect-worktree.sh # worktree inspection regression gate
 │   ├── test-ab.py         # A/B measurement regression gate
 │   ├── test-mcp-snapshot.py # MCP package snapshot regression gate
+│   ├── test-scan-history.py # secret and private data scan regression gate
 │   ├── test-skill-discovery.sh  # consumer discovery gate (npx skills add ./ --list)
 │   └── validate-skills.py  # structural spec compliance linter
 ├── docs/
