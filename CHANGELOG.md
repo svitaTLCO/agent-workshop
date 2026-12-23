@@ -15,6 +15,11 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   on missing files, secrets, unsafe paths and altered binaries; covered by
   `scripts/test-manifest.py` in `ci-local.sh`. Trigger selection is not measured
   yet.
+- `guarded-release`: update a server already in use without touching its data
+  and settings, with a rehearsed rollback. `scripts/drift-check.sh` (read-only)
+  compares a server with the repository and shows the image in use and where the
+  data is; covered by `scripts/test-drift-check.sh` in `ci-local.sh`. Trigger
+  selection is not measured yet.
 
 ## [0.3.0] - 2026-12-21
 

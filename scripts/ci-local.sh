@@ -34,6 +34,9 @@ bash scripts/check-no-internal.sh
 step "package checker regression"
 python3 scripts/test-manifest.py
 
+step "server drift checker regression"
+bash scripts/test-drift-check.sh
+
 step "installer regression (bash)"
 bash scripts/test-install.sh | tail -1
 
