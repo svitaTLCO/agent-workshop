@@ -10,6 +10,11 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   with a change set, backup, preconditions, read-back and a rehearsed undo.
   Ships a guarded bulk-update template for PostgreSQL. Trigger selection is
   not measured yet (`docs/skill-authoring-standard.md`, V1-V4).
+- `verify-delivered-artifact`: build, inspect and try the package a recipient
+  gets. `scripts/manifest.py` lists a folder, tar or ZIP-based package and fails
+  on missing files, secrets, unsafe paths and altered binaries; covered by
+  `scripts/test-manifest.py` in `ci-local.sh`. Trigger selection is not measured
+  yet.
 
 ## [0.3.0] - 2026-12-21
 

@@ -8,7 +8,7 @@
 
 <br>
 
-![skills](https://img.shields.io/badge/skills-15%20spec--valid-brightgreen?style=for-the-badge)
+![skills](https://img.shields.io/badge/skills-16%20spec--valid-brightgreen?style=for-the-badge)
 ![quality](https://img.shields.io/badge/quality%20gates-execution--proven-purple?style=for-the-badge)
 ![tokens](https://img.shields.io/badge/tokens-budgeted-blue?style=for-the-badge)
 ![agents](https://img.shields.io/badge/agents-opencode%20%C2%B7%20claude%20%C2%B7%20codex%20%C2%B7%20pi%20%C2%B7%20cursor-orange?style=for-the-badge)
@@ -175,6 +175,7 @@ skills/
   🛠️  skill-creator      scaffold new skills with template + lint
   🔎 repo-review         evidence-backed repository and PR review reports
   🚧 guarded-production-write  one-off live changes: backup, guards, read-back, rehearsed undo
+  📦 verify-delivered-artifact  build, inspect and try the package itself, not the sources
 ```
 
 Templates, scripts, and docs live alongside — see [Repo Map](#repo-map).
@@ -205,11 +206,11 @@ agent-workshop/
 ├── README.md               # you are here
 ├── CONTRIBUTING.md         # how to add your own “knife”
 ├── LICENSE                 # Apache-2.0
-├── skills/                 # 15 spec-valid agent skills
+├── skills/                 # 16 spec-valid agent skills
 │   ├── agent-onboard/
 │   ├── quality-gates/
 │   ├── context-diet/
-│   └── …                   # env, shell, models, memory, MCP, creator, review, live writes
+│   └── …                   # env, shell, models, memory, MCP, creator, review, live writes, packages
 ├── scripts/
 │   ├── check-profiles.py   # profile/doc consistency guard
 │   ├── detect-env.sh       # wrapper for skills/env-detect/scripts/detect-env.sh
@@ -220,6 +221,7 @@ agent-workshop/
 │   ├── test-install.ps1    # PowerShell installer regression gate
 │   ├── ci-local.sh         # local release gate: runs every check (no hosted CI)
 │   ├── check-no-internal.sh # refuses home paths, Azure hostnames, personal emails
+│   ├── test-manifest.py    # package checker regression gate
 │   ├── test-skill-discovery.sh  # consumer discovery gate (npx skills add ./ --list)
 │   └── validate-skills.py  # structural spec compliance linter
 ├── docs/
