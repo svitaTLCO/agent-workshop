@@ -20,6 +20,9 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   compares a server with the repository and shows the image in use and where the
   data is; covered by `scripts/test-drift-check.sh` in `ci-local.sh`. Trigger
   selection is not measured yet.
+- `read-only-contract-check`: verify with read-only calls how an external API,
+  database or vendor service really behaves before building on it. Trigger
+  selection is not measured yet.
 - `env-windows`: traps for Windows PowerShell 5.1 encoding, `ConvertTo-Json`
   depth, Python text encoding, regex backslashes, `sed -i` on CRLF files,
   `grep -q` with `pipefail`, and the `python3` Store alias.
