@@ -37,6 +37,9 @@ python3 scripts/test-manifest.py
 step "server drift checker regression"
 bash scripts/test-drift-check.sh
 
+step "worktree inspection regression"
+bash scripts/test-inspect-worktree.sh
+
 step "installer regression (bash)"
 bash scripts/test-install.sh | tail -1
 

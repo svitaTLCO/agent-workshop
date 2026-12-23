@@ -23,6 +23,12 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
 - `read-only-contract-check`: verify with read-only calls how an external API,
   database or vendor service really behaves before building on it. Trigger
   selection is not measured yet.
+- `worktree-safety`: create, share and remove worktrees and project copies
+  without losing work. `scripts/inspect-worktree.sh` (read-only) shows what a
+  removal would lose: local changes, ignored files, commits on no branch, nested
+  repositories, links that lead outside, processes and containers in use;
+  covered by `scripts/test-inspect-worktree.sh` in `ci-local.sh`. Trigger
+  selection is not measured yet.
 - `env-windows`: traps for Windows PowerShell 5.1 encoding, `ConvertTo-Json`
   depth, Python text encoding, regex backslashes, `sed -i` on CRLF files,
   `grep -q` with `pipefail`, and the `python3` Store alias.
