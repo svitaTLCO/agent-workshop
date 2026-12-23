@@ -34,6 +34,12 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   values measured elsewhere, and claims a difference only when a rank-based
   interval supports it; covered by `scripts/test-ab.py` in `ci-local.sh`.
   Trigger selection is not measured yet.
+- `mcp-client-proof`: prove that an updated MCP server, app page or `.mcpb`
+  connector works in the client people use. `scripts/mcp-snapshot.py` starts the
+  package from an empty folder, records tools and pages in both protocol eras
+  (2026-07-28 and earlier), and stops an update with an unchanged version or page
+  address; covered by `scripts/test-mcp-snapshot.py` in `ci-local.sh`. Trigger
+  selection is not measured yet.
 - `env-windows`: traps for Windows PowerShell 5.1 encoding, `ConvertTo-Json`
   depth, Python text encoding, regex backslashes, `sed -i` on CRLF files,
   `grep -q` with `pipefail`, and the `python3` Store alias.
