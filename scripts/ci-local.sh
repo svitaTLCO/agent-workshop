@@ -40,6 +40,9 @@ bash scripts/test-drift-check.sh
 step "worktree inspection regression"
 bash scripts/test-inspect-worktree.sh
 
+step "A/B measurement regression"
+python3 scripts/test-ab.py
+
 step "installer regression (bash)"
 bash scripts/test-install.sh | tail -1
 
