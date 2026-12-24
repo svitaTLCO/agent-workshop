@@ -49,6 +49,9 @@ python3 scripts/test-mcp-snapshot.py
 step "history scan regression"
 python3 scripts/test-scan-history.py
 
+step "page capture and comparison regression (Node 22.2+ and an installed Chrome, Edge or Chromium)"
+node scripts/test-visual-check.mjs
+
 step "installer regression (bash)"
 bash scripts/test-install.sh | tail -1
 

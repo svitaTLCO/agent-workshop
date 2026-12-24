@@ -46,6 +46,12 @@ Notable changes to agent-workshop. Versions follow `.claude-plugin/plugin.json`.
   printing the values, and proves that nothing is left after a rewrite; covered by
   `scripts/test-scan-history.py` in `ci-local.sh`. Trigger selection is not
   measured yet.
+- `visual-check`: see how a page really looks at several widths, themes and in
+  print, and compare it with an earlier version or an original.
+  `scripts/visual-check.mjs` uses the installed Chrome, Edge or Chromium without
+  packages, reports what can be measured, names the text and rows that changed and
+  never says that a page looks right; covered by `scripts/test-visual-check.mjs`
+  in `ci-local.sh`. Trigger selection is not measured yet.
 - `env-windows`: traps for Windows PowerShell 5.1 encoding, `ConvertTo-Json`
   depth, Python text encoding, regex backslashes, `sed -i` on CRLF files,
   `grep -q` with `pipefail`, and the `python3` Store alias.
